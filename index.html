@@ -236,7 +236,7 @@
             <button type="button" id="tab-btn-overview" onclick="switchTab('overview')" class="tab-btn active">Visão Geral</button>
             <button type="button" id="tab-btn-transactions" onclick="switchTab('transactions')" class="tab-btn">Extrato</button>
             <button type="button" id="tab-btn-accounts" onclick="switchTab('accounts')" class="tab-btn">Contas & Cartões</button>
-            <button type="button" id="tab-btn-settlements" onclick="switchTab('settlements')" class="tab-btn">Acertos & República</button>
+            <button type="button" id="tab-btn-settlements" onclick="switchTab('settlements')" class="tab-btn">Acertos</button>
         </nav>
 
         <!-- Aba: Visão Geral -->
@@ -304,7 +304,7 @@
             <div id="accounts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- Aba: Acertos & República -->
+        <!-- Aba: Acertos -->
         <section id="tab-settlements" class="hidden space-y-5">
             <div class="app-card p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -526,12 +526,12 @@
 
         // ⚠️ COLE SEU firebaseConfig REAL AQUI ANTES DE SUBIR NO GITHUB PAGES
         const firebaseConfig = {
-            apiKey: "SUA_API_KEY",
-            authDomain: "SEU_PROJETO.firebaseapp.com",
-            projectId: "SEU_PROJETO",
-            storageBucket: "SEU_PROJETO.firebasestorage.app",
-            messagingSenderId: "SEU_SENDER_ID",
-            appId: "SEU_APP_ID"
+            apiKey: 'AIzaSyAB1Nd1NlsJqTL5Anzb0bcfPtfI3NWbgUc',
+            authDomain: 'republica-app-77219.firebaseapp.com',
+            projectId: 'republica-app-77219',
+            storageBucket: 'republica-app-77219.firebasestorage.app',
+            messagingSenderId: '499820041313',
+            appId: '1:499820041313:web:2599786199b6b7f3e24620',
         };
 
         const app = initializeApp(firebaseConfig);
