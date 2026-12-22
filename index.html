@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RepúblicaApp — Finanças & Contas em Conjunto</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%234f46e5'/%3E%3Cpath d='M20 12V8H6a2 2 0 0 1-2-2 2 2 0 0 1 2-2h12v4' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4 6v12a2 2 0 0 0 2 2h14v-5' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 12a2 2 0 0 0 0 4h3v-4z' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        html.dark {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-subtle: #334155;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --primary-hover: #818cf8;
+            --primary-soft: rgba(99, 102, 241, 0.18);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+        .app-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .app-input {
+            width: 100%;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 0.75rem;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .app-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.15s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .btn-primary:hover { opacity: 0.95; transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+        .tab-active {
+            background-color: var(--primary-soft) !important;
+            color: var(--primary) !important;
+            font-weight: 600;
+        }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b866; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- TELA 1: LOGIN / CADASTRO -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="app-card w-full max-w-md p-6 sm:p-8 shadow-xl relative fade-in">
+            <button onclick="toggleTheme()" class="absolute top-4 right-4 p-2 rounded-xl hover:opacity-80 transition" style="background: var(--bg-subtle); color: var(--text-main);" title="Alternar Tema Diurno/Noturno">
+                <span class="theme-icon-slot"></span>
+            </button>
+
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg mb-3" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+                    <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                        <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                        <path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">República<span style="color: var(--primary);">App</span></h1>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">Finanças & Contas em Conjunto</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl mb-5" style="background: var(--bg-subtle);">
+                <button id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 text-sm font-semibold rounded-lg transition" style="background: var(--bg-card); color: var(--text-main);">Entrar</button>
+                <button id="auth-tab-register" onclick="setAuthMode('register')" class="py-2 text-sm font-medium rounded-lg transition" style="color: var(--text-muted);">Criar Conta</button>
+            </div>
+
+            <div id="auth-feedback" class="hidden text-xs p-3 rounded-xl mb-4"></div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="auth-name-wrap" class="hidden">
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Seu Nome</label>
+                    <input type="text" id="auth-name" class="app-input" placeholder="Ex: Gabriel">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">E-mail</label>
+                    <input type="email" id="auth-email" required class="app-input" placeholder="seu@email.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Senha</label>
+                    <input type="password" id="auth-password" required minlength="6" class="app-input" placeholder="Mínimo 6 caracteres">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="btn-primary w-full py-3 text-sm">
+                    Entrar no RepúblicaApp
+                </button>
+            </form>
+
+            <div class="relative my-5 text-center">
+                <div class="absolute inset-0 flex items-center"><div class="w-full" style="border-top: 1px solid var(--border-color);"></div></div>
+                <span class="relative px-3 text-[11px] uppercase tracking-wider" style="background: var(--bg-card); color: var(--text-muted);">ou teste sem cadastro</span>
+            </div>
+
+            <button onclick="loginAsDemo()" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition hover:opacity-90" style="background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(99,102,241,0.25);">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Entrar como Demo (Testar Agora)
+            </button>
+        </div>
+    </div>
+
+    <!-- TELA 2: SELECIONAR / CRIAR / ENTRAR EM REPÚBLICA -->
+    <div id="rep-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="app-card w-full max-w-md p-6 sm:p-8 shadow-xl space-y-5 fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold">Sua República</h2>
+                    <p id="rep-user-greeting" class="text-xs mt-0.5" style="color: var(--text-muted);">Crie uma nova casa ou entre com um código</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleTheme()" class="p-2 rounded-xl hover:opacity-80" style="background: var(--bg-subtle); color: var(--text-main);" title="Alternar Tema">
+                        <span class="theme-icon-slot"></span>
+                    </button>
+                    <button onclick="logout()" class="text-xs font-medium text-rose-500 hover:underline">Sair</button>
+                </div>
+            </div>
+
+            <div id="rep-feedback" class="hidden text-xs p-3 rounded-xl"></div>
+
+            <!-- Criar Nova República -->
+            <form onsubmit="handleCreateRepublica(event)" class="p-4 rounded-xl space-y-3" style="background: var(--bg-subtle); border: 1px solid var(--border-color);">
+                <h3 class="text-sm font-semibold">1. Criar uma nova República</h3>
+                <input type="text" id="new-rep-name" required placeholder="Ex: República da Mooca" class="app-input">
+                <button type="submit" class="btn-primary w-full py-2.5 text-sm">Criar e Gerar Código</button>
+            </form>
+
+            <!-- Entrar em República Existente -->
+            <form onsubmit="handleJoinRepublica(event)" class="p-4 rounded-xl space-y-3" style="background: var(--bg-subtle); border: 1px solid var(--border-color);">
+                <h3 class="text-sm font-semibold">2. Entrar com Código de Convite</h3>
+                <input type="text" id="join-rep-code" required placeholder="Ex: REP-84K2" class="app-input uppercase tracking-wider font-semibold">
+                <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold transition hover:opacity-90" style="background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(99,102,241,0.25);">Entrar na República</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APLICATIVO PRINCIPAL -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col md:flex-row">
+        <header class="md:hidden sticky top-0 z-30 px-4 py-3 flex items-center justify-between" style="background: var(--bg-card); border-bottom: 1px solid var(--border-color);">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm shrink-0" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <span class="font-bold text-base tracking-tight block leading-none">República<span style="color: var(--primary);">App</span></span>
+                    <span id="mobile-rep-code" class="text-[10px] font-semibold" style="color: var(--text-muted);"></span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleTheme()" class="p-2 rounded-xl" style="background: var(--bg-subtle); color: var(--text-main);" title="Alternar Tema">
+                    <span class="theme-icon-slot"></span>
+                </button>
+                <button onclick="openTransactionModal()" class="btn-primary px-3 py-1.5 text-xs flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Novo
+                </button>
+            </div>
+        </header>
+
+        <aside class="hidden md:flex flex-col w-64 sticky top-0 h-screen z-20" style="background: var(--bg-card); border-right: 1px solid var(--border-color);">
+            <div class="p-5 flex items-center gap-3" style="border-bottom: 1px solid var(--border-color);">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md shrink-0" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-lg leading-tight truncate">República<span style="color: var(--primary);">App</span></h1>
+                    <p id="sidebar-rep-name" class="text-[11px] truncate font-medium" style="color: var(--text-muted);">Minha República</p>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors" style="color: var(--text-muted);">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    Visão Geral
+                </button>
+                <button onclick="switchTab('transactions')" data-tab="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors" style="color: var(--text-muted);">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                    Lançamentos
+                </button>
+                <button onclick="switchTab('settlements')" data-tab="settlements" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors" style="color: var(--text-muted);">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Acertos & República</span>
+                    <span id="nav-badge-settlement" class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full hidden"></span>
+                </button>
+                <button onclick="switchTab('accounts')" data-tab="accounts" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors" style="color: var(--text-muted);">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                    Contas & Cartões
+                </button>
+                <button onclick="switchTab('categories')" data-tab="categories" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors" style="color: var(--text-muted);">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                    Categorias
+                </button>
+            </nav>
+
+            <div class="p-4 space-y-2.5" style="border-top: 1px solid var(--border-color);">
+                <button onclick="openTransactionModal()" class="btn-primary w-full py-2.5 px-4 text-sm flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    Novo Lançamento
+                </button>
+
+                <div class="flex items-center justify-between px-2 py-1.5 rounded-lg" style="background: var(--bg-subtle);">
+                    <span class="text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">Código:</span>
+                    <button onclick="copyRepCode()" id="sidebar-rep-code" class="text-[11px] font-bold tracking-wider hover:underline" style="color: var(--primary);" title="Copiar código de convite">DEMO</button>
+                </div>
+
+                <div class="flex items-center justify-between px-1 pt-1">
+                    <span id="sidebar-user-email" class="text-[11px] truncate max-w-[130px]" style="color: var(--text-muted);">demo@republica.app</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleTheme()" class="p-1.5 rounded-lg hover:opacity-80" style="background: var(--bg-subtle); color: var(--text-main);" title="Alternar Tema">
+                            <span class="theme-icon-slot"></span>
+                        </button>
+                        <button onclick="logout()" class="text-[11px] font-medium hover:underline text-rose-500" title="Sair da conta">Sair</button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between px-1">
+                    <span id="auth-status-label" class="text-[10px] flex items-center gap-1" style="color: var(--text-muted);">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Salvo no navegador
+                    </span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 pb-24 md:pb-8">
+            <div class="sticky top-[57px] md:top-0 z-10 px-4 md:px-8 py-4 flex flex-wrap items-center justify-between gap-3 backdrop-blur-md" style="background: var(--bg-card); border-bottom: 1px solid var(--border-color); opacity: 0.96;">
+                <div>
+                    <h2 id="page-title" class="text-lg md:text-xl font-bold leading-tight">Visão Geral</h2>
+                    <p id="page-subtitle" class="text-xs hidden sm:block" style="color: var(--text-muted);">Resumo financeiro pessoal e acertos do mês</p>
+                </div>
+                <div class="flex items-center gap-1.5 p-1 rounded-xl" style="background: var(--bg-subtle); border: 1px solid var(--border-color);">
+                    <button onclick="changeMonth(-1)" class="p-1.5 rounded-lg hover:opacity-75 transition" style="color: var(--text-main);" title="Mês anterior">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <span id="current-month-label" class="px-2 text-xs sm:text-sm font-semibold min-w-[125px] text-center capitalize">Dezembro 2026</span>
+                    <button onclick="changeMonth(1)" class="p-1.5 rounded-lg hover:opacity-75 transition" style="color: var(--text-main);" title="Próximo mês">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
+                <section id="tab-dashboard" class="tab-content fade-in space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="app-card p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Saldo nas Contas</span>
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(16,185,129,0.12); color: #10b981;">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>
+                                </div>
+                            </div>
+                            <p id="card-total-balance" class="text-2xl font-bold">R$ 0,00</p>
+                            <p class="text-[11px] mt-1" style="color: var(--text-muted);">Apenas suas contas bancárias</p>
+                        </div>
+
+                        <div class="app-card p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Meu Gasto Real</span>
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(239,68,68,0.12); color: #ef4444;">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                                </div>
+                            </div>
+                            <p id="card-my-expenses" class="text-2xl font-bold">R$ 0,00</p>
+                            <p class="text-[11px] mt-1" style="color: var(--text-muted);">Sua cota + compras p/ você</p>
+                        </div>
+
+                        <div class="app-card p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Minhas Faturas</span>
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(245,158,11,0.14); color: #f59e0b;">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                                </div>
+                            </div>
+                            <p id="card-my-invoices" class="text-2xl font-bold">R$ 0,00</p>
+                            <p class="text-[11px] mt-1" style="color: var(--text-muted);">Total nos seus cartões (incl. outros)</p>
+                        </div>
+
+                        <div class="app-card p-5 shadow-sm cursor-pointer hover:opacity-95" onclick="switchTab('settlements')">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Saldo de Acertos</span>
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: var(--primary-soft); color: var(--primary);">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+                                </div>
+                            </div>
+                            <p id="card-settlement-balance" class="text-2xl font-bold">R$ 0,00</p>
+                            <p id="card-settlement-label" class="text-[11px] mt-1" style="color: var(--text-muted);">Toque para ver detalhes</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="app-card p-6 shadow-sm">
+                            <h3 class="font-semibold text-base">Meus Gastos por Categoria</h3>
+                            <p class="text-xs mb-4" style="color: var(--text-muted);">Apenas a sua parte real consumida no mês</p>
+                            <div id="svg-donut-container" class="flex flex-col sm:flex-row items-center justify-center gap-6 min-h-[220px]"></div>
+                        </div>
+
+                        <div class="app-card p-6 shadow-sm">
+                            <h3 class="font-semibold text-base">Receitas vs. Despesas</h3>
+                            <p class="text-xs mb-4" style="color: var(--text-muted);">Comparativo financeiro do mês selecionado</p>
+                            <div id="svg-bar-container" class="min-h-[220px] flex items-center justify-center"></div>
+                        </div>
+                    </div>
+
+                    <div class="app-card shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 flex items-center justify-between" style="border-bottom: 1px solid var(--border-color);">
+                            <h3 class="font-semibold text-sm sm:text-base">Últimos Lançamentos do Mês</h3>
+                            <button onclick="switchTab('transactions')" class="text-xs font-semibold hover:underline" style="color: var(--primary);">Ver todos →</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="text-[11px] uppercase" style="background: var(--bg-subtle); color: var(--text-muted);">
+                                    <tr>
+                                        <th class="px-5 py-3 font-medium">Data</th>
+                                        <th class="px-5 py-3 font-medium">Descrição</th>
+                                        <th class="px-5 py-3 font-medium">Conta/Cartão</th>
+                                        <th class="px-5 py-3 font-medium">Divisão</th>
+                                        <th class="px-5 py-3 font-medium text-right">Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-recent-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tab-transactions" class="tab-content hidden fade-in space-y-4">
+                    <div class="app-card p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2 flex-1">
+                            <input type="text" id="filter-search" oninput="renderTransactions()" placeholder="Buscar descrição..." class="app-input flex-1 min-w-[180px]">
+                            <select id="filter-type" onchange="renderTransactions()" class="app-input w-auto">
+                                <option value="all">Todos os tipos</option>
+                                <option value="expense">Despesas</option>
+                                <option value="income">Receitas</option>
+                                <option value="transfer">Transferências</option>
+                            </select>
+                            <select id="filter-split" onchange="renderTransactions()" class="app-input w-auto">
+                                <option value="all">Todas divisões</option>
+                                <option value="mine">Só meu</option>
+                                <option value="shared">Dividido / Terceiros</option>
+                            </select>
+                        </div>
+                        <button onclick="openTransactionModal()" class="btn-primary px-4 py-2 text-sm flex items-center gap-1.5">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Novo Lançamento
+                        </button>
+                    </div>
+                    <div class="app-card overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="text-[11px] uppercase" style="background: var(--bg-subtle); color: var(--text-muted);">
+                                    <tr>
+                                        <th class="px-4 py-3 font-medium">Data</th>
+                                        <th class="px-4 py-3 font-medium">Descrição & Categoria</th>
+                                        <th class="px-4 py-3 font-medium">Pago com</th>
+                                        <th class="px-4 py-3 font-medium">Divisão</th>
+                                        <th class="px-4 py-3 font-medium text-right">Sua Parte</th>
+                                        <th class="px-4 py-3 font-medium text-right">Total</th>
+                                        <th class="px-4 py-3 font-medium text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tab-settlements" class="tab-content hidden fade-in space-y-6">
+                    <div class="app-card p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-semibold">Moradores da República</h3>
+                            <p class="text-xs" style="color: var(--text-muted);">Compartilhe o código da casa para seus colegas entrarem</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2" id="people-chips"></div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="printMonthlyReport()" class="px-3 py-2 rounded-xl text-xs font-semibold transition" style="background: rgba(16,185,129,0.12); color: #10b981;">Imprimir Relatório</button>
+                            <button onclick="openMeProfileModal()" class="px-3 py-2 rounded-xl text-xs font-semibold transition" style="background: var(--primary-soft); color: var(--primary);">Meu Perfil</button>
+                            <button onclick="openPersonModal()" class="px-3 py-2 rounded-xl text-xs font-semibold transition" style="background: var(--bg-subtle); color: var(--text-main);">+ Adicionar Morador</button>
+                        </div>
+                    </div>
+                    <div id="settlement-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                    <div id="other-debts-container" class="hidden app-card p-5" style="border-color: rgba(245,158,11,0.4);">
+                        <h4 class="font-semibold text-sm text-amber-500 mb-2">Acertos diretos entre seus colegas neste mês</h4>
+                        <ul id="other-debts-list" class="space-y-1.5 text-sm"></ul>
+                    </div>
+                </section>
+
+                <section id="tab-accounts" class="tab-content hidden fade-in space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-semibold">Contas Bancárias e Cartões</h3>
+                            <p class="text-xs" style="color: var(--text-muted);">Datas de fechamento, vencimento e titularidade</p>
+                        </div>
+                        <button onclick="openAccountModal()" class="btn-primary px-4 py-2 text-sm">+ Nova Conta / Cartão</button>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--text-muted);">Contas & Débito</h4>
+                        <div id="bank-accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--text-muted);">Meus Cartões de Crédito</h4>
+                        <div id="my-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--text-muted);">Cartões de Terceiros (Colegas)</h4>
+                        <div id="other-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+                </section>
+
+                <section id="tab-categories" class="tab-content hidden fade-in space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-semibold">Categorias e Subcategorias</h3>
+                            <p class="text-xs" style="color: var(--text-muted);">Personalize os grupos dos seus gastos e receitas</p>
+                        </div>
+                        <button onclick="openCategoryModal()" class="btn-primary px-4 py-2 text-sm">+ Nova Categoria</button>
+                    </div>
+                    <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+            </div>
+        </main>
+
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 flex justify-around py-2 px-1" style="background: var(--bg-card); border-top: 1px solid var(--border-color);">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mob flex flex-col items-center gap-0.5 text-[10px] px-2 py-1 rounded-lg" style="color: var(--text-muted);">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                Início
+            </button>
+            <button onclick="switchTab('transactions')" data-tab="transactions" class="nav-btn-mob flex flex-col items-center gap-0.5 text-[10px] px-2 py-1 rounded-lg" style="color: var(--text-muted);">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                Extrato
+            </button>
+            <button onclick="switchTab('settlements')" data-tab="settlements" class="nav-btn-mob flex flex-col items-center gap-0.5 text-[10px] px-2 py-1 rounded-lg" style="color: var(--text-muted);">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Acertos
+            </button>
+            <button onclick="switchTab('accounts')" data-tab="accounts" class="nav-btn-mob flex flex-col items-center gap-0.5 text-[10px] px-2 py-1 rounded-lg" style="color: var(--text-muted);">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                Cartões
+            </button>
+            <button onclick="switchTab('categories')" data-tab="categories" class="nav-btn-mob flex flex-col items-center gap-0.5 text-[10px] px-2 py-1 rounded-lg" style="color: var(--text-muted);">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/></svg>
+                Mais
+            </button>
+        </nav>
+    </div>
+
+    <!-- MODAIS -->
+    <div id="modal-transaction" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="app-card w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="px-6 py-4 flex items-center justify-between sticky top-0 z-10" style="background: var(--bg-card); border-bottom: 1px solid var(--border-color);">
+                <h3 id="modal-tx-title" class="font-bold">Novo Lançamento</h3>
+                <button onclick="closeModal('modal-transaction')" class="p-1 text-lg" style="color: var(--text-muted);">✕</button>
+            </div>
+            <form id="form-transaction" onsubmit="saveTransaction(event)" class="p-6 space-y-4">
+                <input type="hidden" id="tx-id">
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl" style="background: var(--bg-subtle);">
+                    <button type="button" onclick="setTxType('expense')" id="btn-tx-expense" class="py-2 rounded-lg text-xs sm:text-sm font-semibold transition">Despesa</button>
+                    <button type="button" onclick="setTxType('income')" id="btn-tx-income" class="py-2 rounded-lg text-xs sm:text-sm font-medium transition">Receita</button>
+                    <button type="button" onclick="setTxType('transfer')" id="btn-tx-transfer" class="py-2 rounded-lg text-xs sm:text-sm font-medium transition">Transferência</button>
+                </div>
+                <input type="hidden" id="tx-type" value="expense">
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Descrição</label>
+                    <input type="text" id="tx-desc" required placeholder="Ex: Mercado Atacadão, Luz, Aluguel QuintoAndar..." class="app-input">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Valor Total (R$)</label>
+                        <input type="number" step="0.01" min="0.01" id="tx-amount" required placeholder="0,00" class="app-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Data</label>
+                        <input type="date" id="tx-date" required class="app-input">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div id="tx-account-wrap">
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Conta / Cartão Usado</label>
+                        <select id="tx-account" required class="app-input"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Categoria</label>
+                        <select id="tx-category" onchange="updateSubcategoryOptions()" required class="app-input"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Subcategoria</label>
+                    <select id="tx-subcategory" class="app-input"></select>
+                </div>
+                <div id="tx-transfer-section" class="hidden pt-3 space-y-3" style="border-top: 1px solid var(--border-color);">
+                    <label class="block text-xs font-semibold uppercase tracking-wider" style="color: #0ea5e9;">Transferência entre moradores (abate dívida)</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">De (quem pagou)</label>
+                            <select id="tx-transfer-from" class="app-input"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Para (quem recebeu)</label>
+                            <select id="tx-transfer-to" class="app-input"></select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Minha parte / Valor transferido (R$)</label>
+                        <input type="number" step="0.01" min="0.01" id="tx-transfer-amount" placeholder="Opcional — se vazio, usa o Valor Total" class="app-input">
+                    </div>
+                </div>
+                <div id="tx-split-section" class="pt-3 space-y-3" style="border-top: 1px solid var(--border-color);">
+                    <label class="block text-xs font-semibold uppercase tracking-wider" style="color: var(--primary);">Quem é o dono do gasto / Divisão?</label>
+                    <select id="tx-split-mode" onchange="renderSplitControls()" class="app-input font-medium">
+                        <option value="mine">Só meu (100% Eu)</option>
+                        <option value="other">100% de outro morador</option>
+                        <option value="equal">Dividido igualmente</option>
+                        <option value="custom">Valores personalizados</option>
+                    </select>
+                    <div id="tx-split-controls" class="p-3 rounded-xl hidden" style="background: var(--bg-subtle); border: 1px solid var(--border-color);"></div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3" style="border-top: 1px solid var(--border-color);">
+                    <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2 text-sm rounded-xl" style="color: var(--text-muted);">Cancelar</button>
+                    <button type="submit" class="btn-primary px-5 py-2 text-sm">Salvar Lançamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-account" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="app-card w-full max-w-md shadow-2xl">
+            <div class="px-6 py-4 flex items-center justify-between" style="border-bottom: 1px solid var(--border-color);">
+                <h3 id="modal-acc-title" class="font-bold">Nova Conta / Cartão</h3>
+                <button onclick="closeModal('modal-account')" class="p-1 text-lg" style="color: var(--text-muted);">✕</button>
+            </div>
+            <form id="form-account" onsubmit="saveAccount(event)" class="p-6 space-y-4">
+                <input type="hidden" id="acc-id">
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Nome</label>
+                    <input type="text" id="acc-name" required placeholder="Ex: Nubank, Itaú, Cartão do João" class="app-input">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Tipo</label>
+                        <select id="acc-type" onchange="toggleAccountFields()" class="app-input">
+                            <option value="credit">Cartão de Crédito</option>
+                            <option value="checking">Conta / Débito</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Titular</label>
+                        <select id="acc-owner" class="app-input"></select>
+                    </div>
+                </div>
+                <div id="acc-balance-wrap" class="hidden">
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Saldo Inicial (R$)</label>
+                    <input type="number" step="0.01" id="acc-balance" value="0" class="app-input">
+                </div>
+                <div id="acc-credit-wrap" class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Limite (R$)</label>
+                        <input type="number" step="0.01" id="acc-limit" value="2500" class="app-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Fechamento</label>
+                        <input type="number" min="1" max="31" id="acc-closing" value="10" class="app-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Vencimento</label>
+                        <input type="number" min="1" max="31" id="acc-due" value="17" class="app-input">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3" style="border-top: 1px solid var(--border-color);">
+                    <button type="button" onclick="closeModal('modal-account')" class="px-4 py-2 text-sm rounded-xl" style="color: var(--text-muted);">Cancelar</button>
+                    <button type="submit" class="btn-primary px-5 py-2 text-sm">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-category" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="app-card w-full max-w-md shadow-2xl">
+            <div class="px-6 py-4 flex items-center justify-between" style="border-bottom: 1px solid var(--border-color);">
+                <h3 id="modal-cat-title" class="font-bold">Nova Categoria</h3>
+                <button onclick="closeModal('modal-category')" class="p-1 text-lg" style="color: var(--text-muted);">✕</button>
+            </div>
+            <form id="form-category" onsubmit="saveCategory(event)" class="p-6 space-y-4">
+                <input type="hidden" id="cat-id">
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Nome</label>
+                    <input type="text" id="cat-name" required placeholder="Ex: Casa, Alimentação..." class="app-input">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Cor</label>
+                        <input type="color" id="cat-color" value="#6366f1" class="app-input h-10 p-1 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Tipo</label>
+                        <select id="cat-type" class="app-input">
+                            <option value="expense">Despesa</option>
+                            <option value="income">Receita</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Subcategorias (separadas por vírgula)</label>
+                    <input type="text" id="cat-subs" placeholder="Ex: Aluguel, Luz, Água, Internet" class="app-input">
+                </div>
+                <div class="flex justify-end gap-2 pt-3" style="border-top: 1px solid var(--border-color);">
+                    <button type="button" onclick="closeModal('modal-category')" class="px-4 py-2 text-sm rounded-xl" style="color: var(--text-muted);">Cancelar</button>
+                    <button type="submit" class="btn-primary px-5 py-2 text-sm">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-person" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="app-card w-full max-w-sm shadow-2xl">
+            <div class="px-6 py-4 flex items-center justify-between" style="border-bottom: 1px solid var(--border-color);">
+                <h3 class="font-bold">Adicionar Morador</h3>
+                <button onclick="closeModal('modal-person')" class="p-1 text-lg" style="color: var(--text-muted);">✕</button>
+            </div>
+            <form onsubmit="savePerson(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Nome</label>
+                    <input type="text" id="person-name" required placeholder="Ex: Pedro" class="app-input">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-person')" class="px-4 py-2 text-sm rounded-xl" style="color: var(--text-muted);">Cancelar</button>
+                    <button type="submit" class="btn-primary px-5 py-2 text-sm">Adicionar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-me-profile" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="app-card w-full max-w-sm shadow-2xl">
+            <div class="px-6 py-4 flex items-center justify-between" style="border-bottom: 1px solid var(--border-color);">
+                <h3 class="font-bold">Editar Meu Perfil</h3>
+                <button onclick="closeModal('modal-me-profile')" class="p-1 text-lg" style="color: var(--text-muted);">✕</button>
+            </div>
+            <form onsubmit="saveMeProfile(event)" class="p-6 space-y-4">
+                <div class="flex items-center gap-4">
+                    <div id="me-avatar-preview" class="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center font-bold text-base shrink-0" style="background: var(--primary-soft); color: var(--primary);">EU</div>
+                    <div class="flex-1 space-y-1.5">
+                        <label class="block text-xs font-medium" style="color: var(--text-muted);">Foto (opcional)</label>
+                        <input type="file" id="me-avatar-file" accept="image/*" onchange="handleMeAvatarFile(event)" class="text-xs w-full">
+                        <button type="button" onclick="clearMeAvatar()" class="text-[11px] text-rose-500 hover:underline">Remover foto</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Nome exibido na república</label>
+                    <input type="text" id="me-profile-name" required placeholder="Ex: Gabriel" class="app-input">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-me-profile')" class="px-4 py-2 text-sm rounded-xl" style="color: var(--text-muted);">Cancelar</button>
+                    <button type="submit" class="btn-primary px-5 py-2 text-sm">Salvar</button>
+                </div>
+                <div class="pt-4 mt-2 space-y-2" style="border-top: 1px solid var(--border-color);">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Gerenciar Conta & República</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button type="button" onclick="openConfirmModal('leave_rep')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-amber-500 transition hover:opacity-90" style="background: rgba(245,158,11,0.12);">Desvincular desta República</button>
+                        <button type="button" onclick="openConfirmModal('reset_my_data')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold transition hover:opacity-90" style="background: var(--bg-subtle); color: var(--text-main);">Resetar meus lançamentos e contas</button>
+                        <button type="button" onclick="openConfirmModal('delete_account_forever')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-500 transition hover:opacity-90" style="background: rgba(239,68,68,0.12);">Apagar minha conta para sempre</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-confirm" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="app-card w-full max-w-sm shadow-2xl p-6 space-y-4 fade-in">
+            <div class="flex items-start gap-3">
+                <div id="confirm-icon-wrap" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(239,68,68,0.15); color: #ef4444;">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="font-bold text-base">Confirmar ação</h3>
+                    <p id="confirm-message" class="text-xs mt-1 leading-relaxed" style="color: var(--text-muted);">Tem certeza que deseja continuar?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('modal-confirm')" class="px-4 py-2 text-sm rounded-xl font-medium" style="background: var(--bg-subtle); color: var(--text-main);">Cancelar</button>
+                <button type="button" id="confirm-action-btn" onclick="executeConfirmAction()" class="px-4 py-2 text-sm rounded-xl font-semibold text-white bg-rose-500 hover:bg-rose-600 transition">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-link-person" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="app-card w-full max-w-md shadow-2xl p-6 space-y-4 fade-in">
+            <div>
+                <h3 class="font-bold text-base">Você já está cadastrado na casa?</h3>
+                <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-muted);">
+                    Encontramos moradores adicionados manualmente. Se você for um deles, clique no seu nome para vincular sua conta e herdar todos os lançamentos e acertos:
+                </p>
+            </div>
+            <div id="link-person-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <div class="flex justify-end pt-2" style="border-top: 1px solid var(--border-color);">
+                <button type="button" onclick="skipLinkPerson()" class="px-4 py-2 text-xs font-semibold rounded-xl" style="background: var(--bg-subtle); color: var(--text-main);">Sou um novo morador</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import {
+            getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+            signInWithEmailAndPassword, signOut, updateProfile, deleteUser
+        } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        import {
+            getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, arrayUnion, arrayRemove
+        } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        // 👇 COLE AQUI O SEU firebaseConfig REAL ANTES DE SUBIR NO GITHUB
+        const firebaseConfig = {
+            apiKey: 'AIzaSyAB1Nd1NlsJqTL5Anzb0bcfPtfI3NWbgUc',
+            authDomain: 'republica-app-77219.firebaseapp.com',
+            projectId: 'republica-app-77219',
+            appId: '1:499820041313:web:2599786199b6b7f3e24620'
+        };
+
+        const isFirebaseConfigured = !firebaseConfig.apiKey.startsWith('SUA_');
+        let auth = null;
+        let db = null;
+        let unsubscribeRep = null;
+        if (isFirebaseConfigured) {
+            try {
+                const fbApp = initializeApp(firebaseConfig);
+                auth = getAuth(fbApp);
+                db = getFirestore(fbApp);
+            } catch (e) {
+                console.error('Erro ao iniciar Firebase:', e);
+            }
+        }
+
+        const THEME_KEY = 'republica_theme_v1';
+        const SESSION_KEY = 'republica_session_v1';
+        const DATA_PREFIX = 'republica_data_';
+
+        let authMode = 'login';
+        let currentUser = null;
+        let isDemoSession = false;
+        let activeRepId = null;
+        let appData = null;
+        let currentDate = new Date(2026, 11, 1);
+        let currentTab = 'dashboard';
+        let pendingConfirmAction = null;
+        let checkedLinkOnJoin = false;
+        let meAvatarDraft = '';
+        const myId = () => isDemoSession ? 'me' : currentUser?.uid;
+
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            const iconSvg = isDark
+                ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
+                : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+            document.querySelectorAll('.theme-icon-slot').forEach(slot => { slot.innerHTML = iconSvg; });
+        }
+
+        function toggleTheme() {
+            const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            localStorage.setItem(THEME_KEY, next);
+            applyTheme(next);
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isReg = mode === 'register';
+            document.getElementById('auth-name-wrap').classList.toggle('hidden', !isReg);
+            document.getElementById('auth-submit-btn').textContent = isReg ? 'Criar Conta e Entrar' : 'Entrar no RepúblicaApp';
+            document.getElementById('auth-tab-login').style.background = !isReg ? 'var(--bg-card)' : 'transparent';
+            document.getElementById('auth-tab-register').style.background = isReg ? 'var(--bg-card)' : 'transparent';
+            document.getElementById('auth-feedback').classList.add('hidden');
+        }
+
+        function showAuthFeedback(msg, isError = true) {
+            const el = document.getElementById('auth-feedback');
+            el.textContent = msg;
+            el.className = `text-xs p-3 rounded-xl mb-4 ${isError ? 'bg-rose-500/15 text-rose-500' : 'bg-emerald-500/15 text-emerald-500'}`;
+            el.classList.remove('hidden');
+        }
+
+        function showRepFeedback(msg, isError = true) {
+            const el = document.getElementById('rep-feedback');
+            el.textContent = msg;
+            el.className = `text-xs p-3 rounded-xl ${isError ? 'bg-rose-500/15 text-rose-500' : 'bg-emerald-500/15 text-emerald-500'}`;
+            el.classList.remove('hidden');
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const pass = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+            if (!isFirebaseConfigured || !auth) return showAuthFeedback('Preencha o firebaseConfig no index.html ou use "Entrar como Demo".');
+            try {
+                if (authMode === 'register') {
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    if (name) await updateProfile(cred.user, { displayName: name });
+                } else {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                }
+            } catch (err) {
+                showAuthFeedback(err.message || 'Falha na autenticação do Firebase.');
+            }
+        }
+
+        function loginAsDemo() {
+            startDemoSession({ uid: 'demo', email: 'demo@republica.app', name: 'Eu (Demo)' });
+        }
+
+        function startDemoSession(user) {
+            isDemoSession = true;
+            currentUser = user;
+            activeRepId = 'DEMO';
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('rep-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('sidebar-user-email').textContent = currentUser.email;
+            document.getElementById('sidebar-rep-name').textContent = 'República Demo';
+            document.getElementById('sidebar-rep-code').textContent = 'DEMO';
+            document.getElementById('mobile-rep-code').textContent = 'DEMO';
+            setSyncBadge('Modo Demo (local)');
+            appData = loadLocalData();
+            switchTab('dashboard');
+        }
+
+        async function handleUserAuthenticated(fbUser) {
+            isDemoSession = false;
+            currentUser = {
+                uid: fbUser.uid,
+                email: (fbUser.email || '').toLowerCase(),
+                name: fbUser.displayName || (fbUser.email || '').split('@')[0]
+            };
+            localStorage.removeItem(SESSION_KEY);
+            document.getElementById('auth-screen').classList.add('hidden');
+
+            try {
+                const userRef = doc(db, 'users', currentUser.uid);
+                const userSnap = await getDoc(userRef);
+                const repId = userSnap.exists() ? userSnap.data().activeRepId : null;
+                if (repId) {
+                    connectToRepublica(repId);
+                } else {
+                    document.getElementById('rep-user-greeting').textContent = `Olá, ${currentUser.name}! Crie ou entre em uma casa.`;
+                    document.getElementById('rep-screen').classList.remove('hidden');
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('rep-screen').classList.remove('hidden');
+            }
+        }
+
+        function generateRepCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'REP-';
+            for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            return code;
+        }
+
+        async function handleCreateRepublica(e) {
+            e.preventDefault();
+            const repName = document.getElementById('new-rep-name').value.trim();
+            if (!repName || !db) return;
+            const repId = generateRepCode();
+            const initial = {
+                name: repName,
+                inviteCode: repId,
+                memberUids: [currentUser.uid],
+                people: [{ id: currentUser.uid, name: currentUser.name, isMe: false, avatar: '' }],
+                accounts: [{ id: 'acc_' + Date.now(), name: 'Conta Principal', type: 'checking', ownerId: currentUser.uid, balance: 0 }],
+                categories: [
+                    { id: 'cat1', name: 'Casa & República', color: '#6366f1', type: 'expense', subs: ['Aluguel', 'Luz', 'Água', 'Internet', 'Mercado'] },
+                    { id: 'cat2', name: 'Alimentação', color: '#f59e0b', type: 'expense', subs: ['Restaurante', 'Delivery', 'Padaria'] },
+                    { id: 'cat3', name: 'Transporte', color: '#0ea5e9', type: 'expense', subs: ['Uber', 'Combustível', 'Ônibus'] },
+                    { id: 'cat4', name: 'Lazer', color: '#ec4899', type: 'expense', subs: ['Cinema', 'Bar', 'Assinaturas'] },
+                    { id: 'cat5', name: 'Salário / Renda', color: '#10b981', type: 'income', subs: ['Salário', 'Freelance'] }
+                ],
+                transactions: [],
+                settledMonths: {}
+            };
+            try {
+                await setDoc(doc(db, 'republicas', repId), initial);
+                await setDoc(doc(db, 'users', currentUser.uid), {
+                    name: currentUser.name, email: currentUser.email, activeRepId: repId
+                }, { merge: true });
+                connectToRepublica(repId);
+            } catch (err) {
+                showRepFeedback('Erro ao criar república: ' + err.message);
+            }
+        }
+
+        async function handleJoinRepublica(e) {
+            e.preventDefault();
+            const code = document.getElementById('join-rep-code').value.trim().toUpperCase();
+            if (!code || !db) return;
+            try {
+                const repRef = doc(db, 'republicas', code);
+                await updateDoc(repRef, {
+                    memberUids: arrayUnion(currentUser.uid),
+                    people: arrayUnion({ id: currentUser.uid, name: currentUser.name, isMe: false, avatar: '' })
+                });
+                await setDoc(doc(db, 'users', currentUser.uid), {
+                    name: currentUser.name, email: currentUser.email, activeRepId: code
+                }, { merge: true });
+                connectToRepublica(code);
+            } catch (err) {
+                showRepFeedback('Não foi possível entrar. Confira o código e as regras do Firestore.');
+            }
+        }
+
+        function connectToRepublica(repId) {
+            activeRepId = repId;
+            if (unsubscribeRep) { unsubscribeRep(); unsubscribeRep = null; }
+            document.getElementById('rep-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('sidebar-user-email').textContent = currentUser.email;
+            document.getElementById('sidebar-rep-code').textContent = repId;
+            document.getElementById('mobile-rep-code').textContent = repId;
+            setSyncBadge('Conectando em tempo real...');
+
+            const repRef = doc(db, 'republicas', repId);
+            unsubscribeRep = onSnapshot(repRef, (snap) => {
+                if (!snap.exists()) {
+                    setSyncBadge('República não encontrada');
+                    return;
+                }
+                const data = snap.data();
+                appData = {
+                    name: data.name || repId,
+                    inviteCode: data.inviteCode || repId,
+                    memberUids: data.memberUids || [currentUser.uid],
+                    people: data.people || [],
+                    accounts: data.accounts || [],
+                    categories: data.categories || [],
+                    transactions: data.transactions || [],
+                    settledMonths: data.settledMonths || {}
+                };
+                if (!appData.people.some(p => p.id === currentUser.uid)) {
+                    appData.people.push({ id: currentUser.uid, name: currentUser.name, avatar: '' });
+                }
+                document.getElementById('sidebar-rep-name').textContent = appData.name;
+                setSyncBadge('Tempo real ativo');
+                renderAll();
+                if (!checkedLinkOnJoin) {
+                    checkedLinkOnJoin = true;
+                    maybePromptLinkPerson();
+                }
+            }, (err) => {
+                console.error(err);
+                setSyncBadge('Erro de permissão/rede');
+            });
+            switchTab('dashboard');
+        }
+
+        function copyRepCode() {
+            if (!activeRepId) return;
+            navigator.clipboard?.writeText(activeRepId);
+            setSyncBadge(`Código ${activeRepId} copiado!`);
+            setTimeout(() => setSyncBadge(isDemoSession ? 'Modo Demo (local)' : 'Tempo real ativo'), 2000);
+        }
+
+        function setSyncBadge(text) {
+            document.getElementById('auth-status-label').innerHTML =
+                `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> ${text}`;
+        }
+
+        async function logout() {
+            if (unsubscribeRep) { unsubscribeRep(); unsubscribeRep = null; }
+            localStorage.removeItem(SESSION_KEY);
+            if (!isDemoSession && isFirebaseConfigured && auth && auth.currentUser) {
+                try { await signOut(auth); } catch (e) {}
+            }
+            currentUser = null; activeRepId = null; isDemoSession = false;
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('rep-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function getMonthKey(date = currentDate) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getDefaultData() {
+            const mk = getMonthKey(new Date(2026, 11, 1));
+            return {
+                name: 'República Demo',
+                people: [
+                    { id: 'me', name: 'Eu', isMe: true },
+                    { id: 'p2', name: 'João', isMe: false },
+                    { id: 'p3', name: 'Lucas', isMe: false }
+                ],
+                accounts: [
+                    { id: 'acc1', name: 'Conta Corrente', type: 'checking', ownerId: 'me', balance: 2850 },
+                    { id: 'acc2', name: 'Meu Nubank', type: 'credit', ownerId: 'me', limit: 4000, closingDay: 15, dueDay: 22 },
+                    { id: 'acc3', name: 'Cartão do João', type: 'credit', ownerId: 'p2', limit: 3000, closingDay: 10, dueDay: 17 }
+                ],
+                categories: [
+                    { id: 'cat1', name: 'Casa & República', color: '#6366f1', type: 'expense', subs: ['Aluguel', 'Luz', 'Água', 'Internet', 'Mercado'] },
+                    { id: 'cat2', name: 'Alimentação', color: '#f59e0b', type: 'expense', subs: ['Restaurante', 'Delivery', 'Padaria'] },
+                    { id: 'cat3', name: 'Transporte', color: '#0ea5e9', type: 'expense', subs: ['Uber', 'Combustível', 'Ônibus'] },
+                    { id: 'cat4', name: 'Lazer', color: '#ec4899', type: 'expense', subs: ['Cinema', 'Bar', 'Assinaturas'] },
+                    { id: 'cat5', name: 'Salário / Renda', color: '#10b981', type: 'income', subs: ['Salário', 'Freelance'] }
+                ],
+                transactions: [
+                    { id: 't1', type: 'income', desc: 'Salário Mensal', amount: 4200, date: `${mk}-05`, accountId: 'acc1', categoryId: 'cat5', subcategory: 'Salário', splitMode: 'mine', splits: { me: 4200 } },
+                    { id: 't2', type: 'expense', desc: 'Mercado do Mês (Atacadão)', amount: 900, date: `${mk}-08`, accountId: 'acc2', categoryId: 'cat1', subcategory: 'Mercado', splitMode: 'equal', splits: { me: 300, p2: 300, p3: 300 } },
+                    { id: 't3', type: 'expense', desc: 'Internet Fibra', amount: 150, date: `${mk}-09`, accountId: 'acc1', categoryId: 'cat1', subcategory: 'Internet', splitMode: 'equal', splits: { me: 50, p2: 50, p3: 50 } },
+                    { id: 't4', type: 'expense', desc: 'Tênis (compra p/ Lucas)', amount: 240, date: `${mk}-10`, accountId: 'acc2', categoryId: 'cat4', subcategory: 'Lazer', splitMode: 'other', splits: { p3: 240 } },
+                    { id: 't5', type: 'expense', desc: 'Pizza de Sexta (no cartão do João)', amount: 120, date: `${mk}-06`, accountId: 'acc3', categoryId: 'cat2', subcategory: 'Delivery', splitMode: 'equal', splits: { me: 40, p2: 40, p3: 40 } },
+                    { id: 't6', type: 'expense', desc: 'Fone Bluetooth (meu, no cartão do João)', amount: 180, date: `${mk}-07`, accountId: 'acc3', categoryId: 'cat4', subcategory: 'Assinaturas', splitMode: 'mine', splits: { me: 180 } }
+                ],
+                settledMonths: {}
+            };
+        }
+
+        function loadLocalData() {
+            try {
+                const raw = localStorage.getItem(DATA_PREFIX + 'demo');
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            const initial = getDefaultData();
+            localStorage.setItem(DATA_PREFIX + 'demo', JSON.stringify(initial));
+            return initial;
+        }
+
+        async function saveData() {
+            if (!appData) return;
+            if (isDemoSession) {
+                localStorage.setItem(DATA_PREFIX + 'demo', JSON.stringify(appData));
+                return;
+            }
+            if (isFirebaseConfigured && db && activeRepId) {
+                try {
+                    setSyncBadge('Salvando...');
+                    await setDoc(doc(db, 'republicas', activeRepId), appData, { merge: true });
+                    setSyncBadge('Tempo real ativo');
+                } catch (err) {
+                    console.error('Erro ao salvar:', err);
+                    setSyncBadge('Erro ao salvar');
+                }
+            }
+        }
+
+        function openConfirmModal(actionType, payload = null) {
+            pendingConfirmAction = { type: actionType, payload };
+            const map = {
+                delete_tx: ['Excluir Lançamento', 'Tem certeza que deseja excluir este lançamento?', 'Excluir'],
+                delete_acc: ['Excluir Conta / Cartão', 'Tem certeza que deseja excluir esta conta ou cartão?', 'Excluir'],
+                delete_cat: ['Excluir Categoria', 'Tem certeza que deseja excluir esta categoria?', 'Excluir'],
+                delete_person: ['Remover Morador', 'Tem certeza que deseja remover este morador da república?', 'Remover'],
+                leave_rep: ['Desvincular da República', 'Você sairá desta república e poderá entrar em outra com um código. Seus lançamentos históricos permanecem lá.', 'Desvincular'],
+                reset_my_data: ['Resetar meus dados', 'Isso apaga todas as suas contas/cartões e os lançamentos feitos nas suas contas. Essa ação não pode ser desfeita.', 'Resetar'],
+                delete_account_forever: ['Apagar Conta para Sempre', 'Sua conta de login será excluída permanentemente e você será desvinculado da república. Essa ação é irreversível.', 'Apagar conta']
+            };
+            const [t, m, b] = map[actionType] || ['Confirmar ação', 'Tem certeza que deseja continuar?', 'Confirmar'];
+            document.getElementById('confirm-title').textContent = t;
+            document.getElementById('confirm-message').textContent = m;
+            document.getElementById('confirm-action-btn').textContent = b;
+            openModal('modal-confirm');
+        }
+
+        async function executeConfirmAction() {
+            if (!pendingConfirmAction) return;
+            const { type, payload } = pendingConfirmAction;
+            pendingConfirmAction = null;
+            closeModal('modal-confirm');
+            if (type === 'delete_tx') appData.transactions = appData.transactions.filter(t => t.id !== payload);
+            else if (type === 'delete_acc') appData.accounts = appData.accounts.filter(a => a.id !== payload);
+            else if (type === 'delete_cat') appData.categories = appData.categories.filter(c => c.id !== payload);
+            else if (type === 'delete_person') appData.people = appData.people.filter(p => p.id !== payload);
+            else if (type === 'leave_rep') { await leaveRepublica(); return; }
+            else if (type === 'reset_my_data') { await resetMyAccountData(); return; }
+            else if (type === 'delete_account_forever') { await deleteMyAccountForever(); return; }
+            await saveData();
+            renderAll();
+        }
+
+        const fmtBRL = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const fmtDate = (s) => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+        const getPersonName = (id) => appData?.people.find(p => p.id === id)?.name || 'Desconhecido';
+        const getInitials = (name = '') => name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'EU';
+        const renderAvatar = (person, sizeClass = 'w-6 h-6 text-[10px]') => person?.avatar
+            ? `<img src="${person.avatar}" alt="${person.name}" class="${sizeClass} rounded-full object-cover shrink-0">`
+            : `<span class="${sizeClass} rounded-full inline-flex items-center justify-center font-bold shrink-0" style="background:var(--primary-soft);color:var(--primary);">${getInitials(person?.name)}</span>`;
+        const getAccount = (id) => appData?.accounts.find(a => a.id === id);
+        const getCategory = (id) => appData?.categories.find(c => c.id === id);
+
+        function getMonthTransactions(mk = getMonthKey()) {
+            return (appData?.transactions || []).filter(t => t.date.startsWith(mk)).sort((a, b) => b.date.localeCompare(a.date));
+        }
+
+        function calculateSettlements(mk = getMonthKey()) {
+            const selfId = myId();
+            const txs = getMonthTransactions(mk).filter(t => t.type === 'expense' || t.type === 'transfer');
+            const matrix = {};
+            const detailsByPerson = {};
+            const otherDebts = [];
+            appData.people.forEach(p => { matrix[p.id] = {}; if (p.id !== selfId) detailsByPerson[p.id] = []; });
+
+            txs.forEach(tx => {
+                if (tx.type === 'transfer') {
+                    const fromId = tx.transferFrom;
+                    const toId = tx.transferTo;
+                    if (!fromId || !toId || fromId === toId) return;
+                    const trAmount = Number(tx.transferAmount) > 0 ? Number(tx.transferAmount) : tx.amount;
+                    if (!matrix[toId]) matrix[toId] = {};
+                    matrix[toId][fromId] = (matrix[toId][fromId] || 0) + trAmount;
+                    if (fromId === selfId) {
+                        detailsByPerson[toId]?.push({ tx, direction: 'they_owe_me', amount: trAmount, label: `Transferência sua p/ ${getPersonName(toId)} (abate dívida)` });
+                    } else if (toId === selfId) {
+                        detailsByPerson[fromId]?.push({ tx, direction: 'i_owe_them', amount: trAmount, label: `Transferência de ${getPersonName(fromId)} p/ você` });
+                    } else {
+                        otherDebts.push({ debtor: toId, creditor: fromId, amount: trAmount, desc: `Transferência: ${tx.desc}` });
+                    }
+                    return;
+                }
+                const acc = getAccount(tx.accountId);
+                if (!acc) return;
+                const payerId = acc.ownerId;
+                const splits = tx.splits || { [payerId]: tx.amount };
+
+                Object.entries(splits).forEach(([pid, share]) => {
+                    if (share <= 0 || pid === payerId) return;
+                    if (!matrix[pid]) matrix[pid] = {};
+                    matrix[pid][payerId] = (matrix[pid][payerId] || 0) + share;
+                    if (payerId === selfId && pid !== selfId) {
+                        detailsByPerson[pid]?.push({ tx, direction: 'they_owe_me', amount: share, label: `Você pagou (${acc.name}) — parte de ${getPersonName(pid)}` });
+                    } else if (pid === selfId && payerId !== selfId) {
+                        detailsByPerson[payerId]?.push({ tx, direction: 'i_owe_them', amount: share, label: `Pago no ${acc.name} (${getPersonName(payerId)}) — sua parte` });
+                    } else if (payerId !== selfId && pid !== selfId) {
+                        otherDebts.push({ debtor: pid, creditor: payerId, amount: share, desc: tx.desc });
+                    }
+                });
+            });
+
+            const netWithMe = {};
+            let totalNet = 0;
+            appData.people.filter(p => p.id !== selfId).forEach(p => {
+                const theyOweMe = matrix[p.id]?.[selfId] || 0;
+                const iOweThem = matrix[selfId]?.[p.id] || 0;
+                const net = theyOweMe - iOweThem;
+                const isSettled = !!(appData.settledMonths?.[mk]?.[p.id]);
+                netWithMe[p.id] = { theyOweMe, iOweThem, net, isSettled, details: detailsByPerson[p.id] || [] };
+                if (!isSettled) totalNet += net;
+            });
+            return { netWithMe, totalNet, otherDebts };
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('tab-active', btn.dataset.tab === tabId));
+            document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+                const active = btn.dataset.tab === tabId;
+                btn.style.color = active ? 'var(--primary)' : 'var(--text-muted)';
+                btn.style.fontWeight = active ? '600' : '400';
+            });
+            const titles = {
+                dashboard: ['Visão Geral', 'Resumo financeiro pessoal e acertos do mês'],
+                transactions: ['Lançamentos', 'Registre receitas, despesas e divisões inteligentes'],
+                settlements: ['Acertos & República', 'Cálculo automático do encontro de contas'],
+                accounts: ['Contas & Cartões', 'Gerencie contas bancárias e cartões próprios ou de colegas'],
+                categories: ['Categorias', 'Organize categorias e subcategorias de gastos']
+            };
+            document.getElementById('page-title').textContent = titles[tabId][0];
+            document.getElementById('page-subtitle').textContent = titles[tabId][1];
+            renderAll();
+        }
+
+        function changeMonth(delta) { currentDate.setMonth(currentDate.getMonth() + delta); renderAll(); }
+
+        function renderAll() {
+            if (!appData) return;
+            document.getElementById('current-month-label').textContent = currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            renderDashboard(); renderTransactions(); renderSettlements(); renderAccounts(); renderCategories();
+        }
+
+        function renderDonutSVG(catTotals) {
+            const container = document.getElementById('svg-donut-container');
+            const entries = Object.entries(catTotals).map(([cid, val]) => ({ cat: getCategory(cid), val })).filter(e => e.cat && e.val > 0);
+            const total = entries.reduce((s, e) => s + e.val, 0);
+            if (total === 0) { container.innerHTML = `<p class="text-sm py-8" style="color: var(--text-muted);">Nenhuma despesa pessoal neste mês.</p>`; return; }
+            const r = 68, cx = 90, cy = 90, circumference = 2 * Math.PI * r;
+            let offset = 0;
+            const slices = entries.map(e => {
+                const dash = (e.val / total) * circumference;
+                const slice = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${e.cat.color}" stroke-width="26" stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+                offset += dash;
+                return slice;
+            }).join('');
+            const legend = entries.map(e => `<div class="flex items-center justify-between gap-4 text-xs"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full shrink-0" style="background:${e.cat.color}"></span><span>${e.cat.name}</span></div><span class="font-semibold">${fmtBRL(e.val)} <span style="color:var(--text-muted);">(${((e.val / total) * 100).toFixed(0)}%)</span></span></div>`).join('');
+            container.innerHTML = `<div class="relative shrink-0"><svg width="180" height="180" viewBox="0 0 180 180">${slices}<text x="90" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">Total</text><text x="90" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-main)">${fmtBRL(total)}</text></svg></div><div class="space-y-2 w-full max-w-[220px]">${legend}</div>`;
+        }
+
+        function renderBarSVG(income, myExpense, invoices) {
+            const container = document.getElementById('svg-bar-container');
+            const items = [
+                { label: 'Receitas', val: income, color: '#10b981' },
+                { label: 'Meu Gasto', val: myExpense, color: '#ef4444' },
+                { label: 'Faturas', val: invoices, color: '#f59e0b' }
+            ];
+            const maxVal = Math.max(100, ...items.map(i => i.val));
+            container.innerHTML = `<div class="w-full space-y-5 px-2">${items.map(i => `<div><div class="flex justify-between text-xs mb-1.5"><span class="font-medium">${i.label}</span><span class="font-bold">${fmtBRL(i.val)}</span></div><div class="w-full h-4 rounded-full overflow-hidden" style="background: var(--bg-subtle);"><div class="h-full rounded-full transition-all duration-500" style="width:${Math.min(100, (i.val / maxVal) * 100)}%; background:${i.color};"></div></div></div>`).join('')}</div>`;
+        }
+
+        function renderDashboard() {
+            const selfId = myId();
+            const txs = getMonthTransactions().filter(t => {
+                if (t.type !== 'income') return true;
+                const acc = getAccount(t.accountId);
+                return acc?.ownerId === selfId;
+            });
+            const baseBalance = appData.accounts.filter(a => a.type === 'checking' && a.ownerId === selfId).reduce((s, a) => s + (a.balance || 0), 0);
+            let bankDelta = 0;
+            appData.transactions.forEach(t => { const a = getAccount(t.accountId); if (a && a.type === 'checking' && a.ownerId === selfId) bankDelta += t.type === 'income' ? t.amount : -t.amount; });
+
+            let myIncome = 0, myRealExpenses = 0, myInvoices = 0;
+            const catTotals = {};
+            txs.forEach(t => {
+                const acc = getAccount(t.accountId);
+                if (t.type === 'income' && acc?.ownerId === selfId) myIncome += t.amount;
+                else if (t.type === 'expense') {
+                    const myShare = t.splits?.[selfId] || 0;
+                    myRealExpenses += myShare;
+                    if (myShare > 0) catTotals[t.categoryId] = (catTotals[t.categoryId] || 0) + myShare;
+                    if (acc && acc.type === 'credit' && acc.ownerId === selfId) myInvoices += t.amount;
+                }
+            });
+
+            const { totalNet } = calculateSettlements();
+            document.getElementById('card-total-balance').textContent = fmtBRL(baseBalance + bankDelta);
+            document.getElementById('card-my-expenses').textContent = fmtBRL(myRealExpenses);
+            document.getElementById('card-my-invoices').textContent = fmtBRL(myInvoices);
+
+            const settEl = document.getElementById('card-settlement-balance');
+            const settLabel = document.getElementById('card-settlement-label');
+            const navBadge = document.getElementById('nav-badge-settlement');
+            if (totalNet > 0.01) {
+                settEl.textContent = `+${fmtBRL(totalNet)}`; settEl.style.color = '#10b981'; settLabel.textContent = 'A receber dos colegas';
+                navBadge.textContent = `+${fmtBRL(totalNet)}`; navBadge.className = 'ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500';
+            } else if (totalNet < -0.01) {
+                settEl.textContent = fmtBRL(totalNet); settEl.style.color = '#ef4444'; settLabel.textContent = 'Você deve aos colegas';
+                navBadge.textContent = fmtBRL(totalNet); navBadge.className = 'ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500';
+            } else {
+                settEl.textContent = 'R$ 0,00'; settEl.style.color = 'var(--text-main)'; settLabel.textContent = 'Tudo acertado!'; navBadge.classList.add('hidden');
+            }
+
+            renderDonutSVG(catTotals); renderBarSVG(myIncome, myRealExpenses, myInvoices);
+
+            const recent = txs.slice(0, 5);
+            document.getElementById('dashboard-recent-list').innerHTML = recent.length === 0
+                ? `<tr><td colspan="5" class="px-5 py-8 text-center text-sm" style="color:var(--text-muted);">Nenhum lançamento neste mês.</td></tr>`
+                : recent.map(t => `<tr style="border-top: 1px solid var(--border-color);"><td class="px-5 py-3 text-xs whitespace-nowrap" style="color:var(--text-muted);">${fmtDate(t.date)}</td><td class="px-5 py-3 font-medium">${t.desc}</td><td class="px-5 py-3 text-xs" style="color:var(--text-muted);">${t.type === 'transfer' ? 'Transferência' : (getAccount(t.accountId)?.name || '-')}</td><td class="px-5 py-3">${getSplitBadge(t)}</td><td class="px-5 py-3 text-right font-semibold" style="color:${t.type === 'income' ? '#10b981' : 'var(--text-main)'};">${t.type === 'income' ? '+' : '-'}${fmtBRL(t.amount)}</td></tr>`).join('');
+        }
+
+        function getSplitBadge(t) {
+            if (t.type === 'income') return `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-medium">Receita</span>`;
+            if (t.type === 'transfer') return `<span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 font-medium">${getPersonName(t.transferFrom)} → ${getPersonName(t.transferTo)}</span>`;
+            if (t.splitMode === 'mine') return `<span class="text-[11px] px-2 py-0.5 rounded-full" style="background:var(--bg-subtle); color:var(--text-muted);">Só meu</span>`;
+            if (t.splitMode === 'other') return `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-medium">De ${getPersonName(Object.keys(t.splits || {})[0])}</span>`;
+            return `<span class="text-[11px] px-2 py-0.5 rounded-full font-medium" style="background:var(--primary-soft); color:var(--primary);">Dividido (${Object.keys(t.splits || {}).length})</span>`;
+        }
+
+        function renderTransactions() {
+            const selfId = myId();
+            const search = (document.getElementById('filter-search')?.value || '').toLowerCase();
+            const fType = document.getElementById('filter-type')?.value || 'all';
+            const fSplit = document.getElementById('filter-split')?.value || 'all';
+            let txs = getMonthTransactions().filter(t => {
+                if (t.type !== 'income') return true;
+                const acc = getAccount(t.accountId);
+                return acc?.ownerId === selfId;
+            });
+            if (search) txs = txs.filter(t => t.desc.toLowerCase().includes(search));
+            if (fType !== 'all') txs = txs.filter(t => t.type === fType);
+            if (fSplit === 'mine') txs = txs.filter(t => t.splitMode === 'mine');
+            if (fSplit === 'shared') txs = txs.filter(t => t.splitMode !== 'mine' && t.type === 'expense');
+
+            document.getElementById('transactions-list').innerHTML = txs.length === 0
+                ? `<tr><td colspan="7" class="px-5 py-10 text-center text-sm" style="color:var(--text-muted);">Nenhum lançamento encontrado.</td></tr>`
+                : txs.map(t => {
+                    const acc = getAccount(t.accountId); const cat = getCategory(t.categoryId);
+                    const myShare = t.type === 'income'
+                        ? (acc?.ownerId === selfId ? t.amount : 0)
+                        : t.type === 'transfer'
+                            ? (t.transferFrom === selfId ? (Number(t.transferAmount) > 0 ? Number(t.transferAmount) : t.amount) : 0)
+                            : (t.splits?.[selfId] || 0);
+                    return `<tr style="border-top: 1px solid var(--border-color);"><td class="px-4 py-3 text-xs whitespace-nowrap" style="color:var(--text-muted);">${fmtDate(t.date)}</td><td class="px-4 py-3"><p class="font-medium">${t.desc}</p><p class="text-[11px]" style="color:var(--text-muted);">${cat ? cat.name : ''}${t.subcategory ? ` • ${t.subcategory}` : ''}</p></td><td class="px-4 py-3 text-xs">${t.type === 'transfer' ? 'Transferência' : (acc ? acc.name : '-')}${acc && acc.ownerId !== selfId ? `<span class="block text-[10px] text-amber-500 font-medium">Cartão de ${getPersonName(acc.ownerId)}</span>` : ''}</td><td class="px-4 py-3">${getSplitBadge(t)}</td><td class="px-4 py-3 text-right text-xs font-medium">${fmtBRL(myShare)}</td><td class="px-4 py-3 text-right font-semibold" style="color:${t.type === 'income' ? '#10b981' : 'var(--text-main)'};">${t.type === 'income' ? '+' : '-'}${fmtBRL(t.amount)}</td><td class="px-4 py-3 text-right whitespace-nowrap space-x-1"><button onclick="openTransactionModal('${t.id}')" class="text-xs px-2 py-1 rounded-lg hover:opacity-80" style="background:var(--bg-subtle);">Editar</button><button onclick="deleteTransaction('${t.id}')" class="text-xs px-2 py-1 rounded-lg text-rose-500 hover:opacity-80" style="background:rgba(239,68,68,0.12);">Excluir</button></td></tr>`;
+                }).join('');
+        }
+
+        function renderSettlements() {
+            const selfId = myId();
+            const mk = getMonthKey();
+            const { netWithMe, otherDebts } = calculateSettlements(mk);
+            document.getElementById('people-chips').innerHTML = appData.people.map(p => `<span class="inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full text-xs font-medium" style="background:${p.id === selfId ? 'var(--primary-soft)' : 'var(--bg-subtle)'}; color:${p.id === selfId ? 'var(--primary)' : 'var(--text-main)'};">${renderAvatar(p, 'w-5 h-5 text-[9px]')}${p.name}${p.id !== selfId ? `<button onclick="deletePerson('${p.id}')" class="hover:text-rose-500 font-bold ml-1">×</button>` : ''}</span>`).join('');
+            const roommates = appData.people.filter(p => p.id !== selfId);
+            document.getElementById('settlement-cards-grid').innerHTML = roommates.map(p => {
+                const info = netWithMe[p.id];
+                let statusHtml = `<span class="text-base font-bold" style="color:var(--text-muted);">Tudo zerado (R$ 0,00)</span>`;
+                if (info.net > 0.01) statusHtml = `<span class="text-base font-bold text-emerald-500">${p.name} te deve ${fmtBRL(info.net)}</span>`;
+                else if (info.net < -0.01) statusHtml = `<span class="text-base font-bold text-rose-500">Você deve ${fmtBRL(Math.abs(info.net))} a ${p.name}</span>`;
+                return `<div class="app-card overflow-hidden"><div class="p-5 flex items-start justify-between gap-2" style="border-bottom: 1px solid var(--border-color);"><div class="flex items-start gap-3">${renderAvatar(p, 'w-10 h-10 text-xs')}<div><div class="flex items-center gap-2"><h4 class="font-bold text-base">${p.name}</h4>${info.isSettled ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold uppercase">Quitado</span>` : ''}</div><div class="mt-1">${statusHtml}</div><p class="text-[11px] mt-1" style="color:var(--text-muted);">Pagou p/ ele: ${fmtBRL(info.theyOweMe)} • Ele pagou p/ você: ${fmtBRL(info.iOweThem)}</p></div></div><button onclick="toggleSettled('${p.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-xl transition" style="background:${info.isSettled ? 'var(--bg-subtle)' : 'rgba(16,185,129,0.15)'}; color:${info.isSettled ? 'var(--text-main)' : '#10b981'};">${info.isSettled ? 'Desfazer' : 'Quitar'}</button></div><div class="p-4 space-y-2 max-h-60 overflow-y-auto">${info.details.length === 0 ? `<p class="text-xs text-center py-4" style="color:var(--text-muted);">Sem lançamentos compartilhados.</p>` : info.details.map(d => `<div class="flex items-center justify-between text-xs p-2.5 rounded-xl" style="background:var(--bg-subtle);"><div><p class="font-medium">${d.tx.desc}</p><p class="text-[10px]" style="color:var(--text-muted);">${fmtDate(d.tx.date)} • ${d.label}</p></div><span class="font-semibold whitespace-nowrap ${d.direction === 'they_owe_me' ? 'text-emerald-500' : 'text-rose-500'}">${d.direction === 'they_owe_me' ? '+' : '-'}${fmtBRL(d.amount)}</span></div>`).join('')}</div></div>`;
+            }).join('');
+            const otherBox = document.getElementById('other-debts-container');
+            if (otherDebts.length > 0) { otherBox.classList.remove('hidden'); document.getElementById('other-debts-list').innerHTML = otherDebts.map(d => `<li>• <strong>${getPersonName(d.debtor)}</strong> deve <strong>${fmtBRL(d.amount)}</strong> para <strong>${getPersonName(d.creditor)}</strong> (${d.desc})</li>`).join(''); }
+            else otherBox.classList.add('hidden');
+        }
+
+        async function toggleSettled(pid) {
+            const mk = getMonthKey();
+            if (!appData.settledMonths[mk]) appData.settledMonths[mk] = {};
+            appData.settledMonths[mk][pid] = !appData.settledMonths[mk][pid];
+            await saveData(); renderAll();
+        }
+
+        function renderAccounts() {
+            const selfId = myId();
+            const txs = getMonthTransactions();
+            const banks = appData.accounts.filter(a => a.type === 'checking');
+            const myCards = appData.accounts.filter(a => a.type === 'credit' && a.ownerId === selfId);
+            const otherCards = appData.accounts.filter(a => a.type === 'credit' && a.ownerId !== selfId);
+
+            document.getElementById('bank-accounts-grid').innerHTML = banks.map(a => {
+                const isMine = a.ownerId === selfId;
+                let delta = 0;
+                if (isMine) {
+                    appData.transactions.forEach(t => { if (t.accountId === a.id) delta += t.type === 'income' ? t.amount : -t.amount; });
+                }
+                return `<div class="app-card p-5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-bold">${a.name}</p>
+                            <p class="text-xs" style="color:var(--text-muted);">Conta / Débito • ${getPersonName(a.ownerId)}</p>
+                        </div>
+                        ${isMine ? `<div class="flex gap-1"><button onclick="openAccountModal('${a.id}')" class="text-xs px-2 py-1 rounded-lg" style="background:var(--bg-subtle);">Editar</button><button onclick="deleteAccount('${a.id}')" class="text-xs px-2 py-1 rounded-lg text-rose-500">✕</button></div>` : `<span class="text-[10px] px-2 py-0.5 rounded-full font-medium" style="background:var(--bg-subtle);color:var(--text-muted);">Privado</span>`}
+                    </div>
+                    ${isMine
+                        ? `<p class="text-xl font-bold text-emerald-500 mt-4">${fmtBRL((a.balance || 0) + delta)}</p>`
+                        : `<p class="text-xs mt-4 italic" style="color:var(--text-muted);">Saldo oculto (apenas o titular visualiza)</p>`}
+                </div>`;
+            }).join('');
+
+            const renderCard = (a, isOther) => {
+                const isMine = a.ownerId === selfId;
+                const invoice = isMine ? txs.filter(t => t.accountId === a.id && t.type === 'expense').reduce((s, t) => s + t.amount, 0) : 0;
+                const pct = (isMine && a.limit > 0) ? Math.min(100, (invoice / a.limit) * 100) : 0;
+                return `<div class="app-card p-5" style="${isOther ? 'border-color:rgba(245,158,11,0.45);' : ''}">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-bold">${a.name}</p>
+                            <p class="text-xs ${isOther ? 'text-amber-500 font-medium' : ''}" style="${isOther ? '' : 'color:var(--text-muted);'}">${isOther ? `Cartão de ${getPersonName(a.ownerId)}` : 'Meu Cartão de Crédito'}</p>
+                        </div>
+                        ${isMine ? `<div class="flex gap-1"><button onclick="openAccountModal('${a.id}')" class="text-xs px-2 py-1 rounded-lg" style="background:var(--bg-subtle);">Editar</button><button onclick="deleteAccount('${a.id}')" class="text-xs px-2 py-1 rounded-lg text-rose-500">✕</button></div>` : `<span class="text-[10px] px-2 py-0.5 rounded-full font-medium bg-amber-500/15 text-amber-500">Bloqueado</span>`}
+                    </div>
+                    ${isMine
+                        ? `<div class="mt-4"><div class="flex justify-between text-[11px]" style="color:var(--text-muted);"><span>Fatura do Mês</span><span>Limite: ${fmtBRL(a.limit)}</span></div><p class="text-xl font-bold mt-0.5">${fmtBRL(invoice)}</p><div class="w-full h-1.5 rounded-full mt-2 overflow-hidden" style="background:var(--bg-subtle);"><div class="h-full rounded-full" style="width:${pct}%; background:var(--primary);"></div></div><div class="flex justify-between text-[11px] mt-2" style="color:var(--text-muted);"><span>Fecha dia ${a.closingDay}</span><span>Vence dia ${a.dueDay}</span></div></div>`
+                        : `<div class="mt-4"><p class="text-xs italic" style="color:var(--text-muted);">Fatura e limite visíveis apenas para ${getPersonName(a.ownerId)}.</p><div class="flex justify-between text-[11px] mt-2" style="color:var(--text-muted);"><span>Fecha dia ${a.closingDay}</span><span>Vence dia ${a.dueDay}</span></div></div>`}
+                </div>`;
+            };
+            document.getElementById('my-cards-grid').innerHTML = myCards.map(a => renderCard(a, false)).join('');
+            document.getElementById('other-cards-grid').innerHTML = otherCards.map(a => renderCard(a, true)).join('') || `<p class="text-xs" style="color:var(--text-muted);">Nenhum cartão de colega cadastrado.</p>`;
+        }
+
+        function renderCategories() {
+            document.getElementById('categories-grid').innerHTML = appData.categories.map(c => `<div class="app-card p-5"><div class="flex justify-between items-start"><div class="flex items-center gap-2.5"><span class="w-4 h-4 rounded-full" style="background:${c.color};"></span><div><p class="font-bold">${c.name}</p><p class="text-[11px]" style="color:var(--text-muted);">${c.type === 'income' ? 'Receita' : 'Despesa'}</p></div></div><div class="flex gap-1"><button onclick="openCategoryModal('${c.id}')" class="text-xs px-2 py-1 rounded-lg" style="background:var(--bg-subtle);">Editar</button><button onclick="deleteCategory('${c.id}')" class="text-xs px-2 py-1 rounded-lg text-rose-500">✕</button></div></div><div class="flex flex-wrap gap-1.5 mt-3">${(c.subs || []).map(s => `<span class="text-xs px-2.5 py-0.5 rounded-full" style="background:var(--bg-subtle); color:var(--text-muted);">${s}</span>`).join('')}</div></div>`).join('');
+        }
+
+        function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+        function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+
+        function openTransactionModal(txId = null) {
+            const selfId = myId();
+            document.getElementById('tx-account').innerHTML = appData.accounts.map(a => `<option value="${a.id}">${a.name} ${a.ownerId !== selfId ? `(${getPersonName(a.ownerId)})` : ''}</option>`).join('');
+            document.getElementById('tx-category').innerHTML = appData.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            const peopleOpts = appData.people.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            document.getElementById('tx-transfer-from').innerHTML = peopleOpts;
+            document.getElementById('tx-transfer-to').innerHTML = peopleOpts;
+            document.getElementById('tx-transfer-from').value = selfId;
+            const firstOther = appData.people.find(p => p.id !== selfId);
+            if (firstOther) document.getElementById('tx-transfer-to').value = firstOther.id;
+            document.getElementById('form-transaction').reset();
+            document.getElementById('tx-id').value = '';
+            document.getElementById('tx-date').value = `${getMonthKey()}-10`;
+            document.getElementById('tx-transfer-amount').value = '';
+            setTxType('expense');
+
+            if (txId) {
+                const tx = appData.transactions.find(t => t.id === txId);
+                if (tx) {
+                    document.getElementById('modal-tx-title').textContent = 'Editar Lançamento';
+                    document.getElementById('tx-id').value = tx.id; setTxType(tx.type);
+                    document.getElementById('tx-desc').value = tx.desc; document.getElementById('tx-amount').value = tx.amount;
+                    document.getElementById('tx-date').value = tx.date; document.getElementById('tx-account').value = tx.accountId;
+                    document.getElementById('tx-category').value = tx.categoryId; updateSubcategoryOptions();
+                    document.getElementById('tx-subcategory').value = tx.subcategory || '';
+                    if (tx.type === 'transfer') {
+                        document.getElementById('tx-transfer-from').value = tx.transferFrom || selfId;
+                        document.getElementById('tx-transfer-to').value = tx.transferTo || (firstOther?.id || selfId);
+                        document.getElementById('tx-transfer-amount').value = tx.transferAmount || '';
+                    }
+                    document.getElementById('tx-split-mode').value = tx.splitMode || 'mine'; renderSplitControls(tx.splits);
+                }
+            } else {
+                document.getElementById('modal-tx-title').textContent = 'Novo Lançamento';
+                updateSubcategoryOptions(); document.getElementById('tx-split-mode').value = 'mine'; renderSplitControls();
+            }
+            openModal('modal-transaction');
+        }
+
+        function setTxType(type) {
+            document.getElementById('tx-type').value = type;
+            const isExp = type === 'expense';
+            const isInc = type === 'income';
+            const isTr = type === 'transfer';
+            document.getElementById('btn-tx-expense').style.background = isExp ? 'var(--bg-card)' : 'transparent';
+            document.getElementById('btn-tx-expense').style.color = isExp ? '#ef4444' : 'var(--text-muted)';
+            document.getElementById('btn-tx-income').style.background = isInc ? 'var(--bg-card)' : 'transparent';
+            document.getElementById('btn-tx-income').style.color = isInc ? '#10b981' : 'var(--text-muted)';
+            document.getElementById('btn-tx-transfer').style.background = isTr ? 'var(--bg-card)' : 'transparent';
+            document.getElementById('btn-tx-transfer').style.color = isTr ? '#0ea5e9' : 'var(--text-muted)';
+            document.getElementById('tx-account-wrap').classList.toggle('hidden', isTr);
+            document.getElementById('tx-account').required = !isTr;
+            document.getElementById('tx-split-section').classList.toggle('hidden', !isExp);
+            document.getElementById('tx-transfer-section').classList.toggle('hidden', !isTr);
+        }
+
+        function updateSubcategoryOptions() {
+            const cat = getCategory(document.getElementById('tx-category').value);
+            document.getElementById('tx-subcategory').innerHTML = `<option value="">(Nenhuma)</option>` + (cat?.subs || []).map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+
+        function renderSplitControls(existingSplits = null) {
+            const selfId = myId();
+            const mode = document.getElementById('tx-split-mode').value;
+            const box = document.getElementById('tx-split-controls');
+            if (mode === 'mine') { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            box.classList.remove('hidden');
+            if (mode === 'other') {
+                const others = appData.people.filter(p => p.id !== selfId);
+                const sel = existingSplits ? Object.keys(existingSplits)[0] : others[0]?.id;
+                box.innerHTML = `<select id="split-other-person" class="app-input">${others.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${p.name}</option>`).join('')}</select>`;
+            } else if (mode === 'equal') {
+                box.innerHTML = `<div class="flex flex-wrap gap-3">${appData.people.map(p => `<label class="inline-flex items-center gap-1.5 text-sm cursor-pointer"><input type="checkbox" class="split-eq-cb" value="${p.id}" ${!existingSplits || existingSplits[p.id] > 0 ? 'checked' : ''}> ${p.name}</label>`).join('')}</div>`;
+            } else {
+                box.innerHTML = `<div class="space-y-2">${appData.people.map(p => `<div class="flex items-center justify-between"><span class="text-sm">${p.name}</span><input type="number" step="0.01" min="0" data-person="${p.id}" value="${existingSplits?.[p.id] || 0}" class="split-custom-val app-input w-28 text-right"></div>`).join('')}</div>`;
+            }
+        }
+
+        async function saveTransaction(e) {
+            e.preventDefault();
+            const selfId = myId();
+            const id = document.getElementById('tx-id').value || ('t_' + Date.now());
+            const type = document.getElementById('tx-type').value;
+            const desc = document.getElementById('tx-desc').value.trim();
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const date = document.getElementById('tx-date').value;
+            const accountId = type === 'transfer' ? '' : document.getElementById('tx-account').value;
+            const categoryId = document.getElementById('tx-category').value;
+            const subcategory = document.getElementById('tx-subcategory').value;
+            const splitMode = type === 'income' ? 'mine' : document.getElementById('tx-split-mode').value;
+
+            let splits = { [selfId]: amount };
+            if (type === 'expense') {
+                if (splitMode === 'other') splits = { [document.getElementById('split-other-person').value]: amount };
+                else if (splitMode === 'equal') {
+                    const checked = Array.from(document.querySelectorAll('.split-eq-cb:checked')).map(cb => cb.value);
+                    if (checked.length === 0) return;
+                    const share = Number((amount / checked.length).toFixed(2));
+                    splits = {}; checked.forEach(pid => splits[pid] = share);
+                } else if (splitMode === 'custom') {
+                    splits = {};
+                    document.querySelectorAll('.split-custom-val').forEach(inp => { const v = parseFloat(inp.value) || 0; if (v > 0) splits[inp.dataset.person] = v; });
+                }
+            }
+            if (type === 'expense' && Object.keys(splits).length === 0) splits = { [selfId]: amount };
+
+            const obj = { id, type, desc, amount, date, accountId, categoryId, subcategory, splitMode, splits };
+            if (type === 'transfer') {
+                obj.transferFrom = document.getElementById('tx-transfer-from').value;
+                obj.transferTo = document.getElementById('tx-transfer-to').value;
+                const trAmt = parseFloat(document.getElementById('tx-transfer-amount').value);
+                if (trAmt > 0) obj.transferAmount = trAmt;
+                obj.splits = { [obj.transferFrom]: trAmt > 0 ? trAmt : amount };
+            }
+            const idx = appData.transactions.findIndex(t => t.id === id);
+            if (idx >= 0) appData.transactions[idx] = obj; else appData.transactions.push(obj);
+            await saveData(); closeModal('modal-transaction'); renderAll();
+        }
+
+        function deleteTransaction(id) { openConfirmModal('delete_tx', id); }
+
+        function openAccountModal(accId = null) {
+            document.getElementById('acc-owner').innerHTML = appData.people.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            document.getElementById('form-account').reset(); document.getElementById('acc-id').value = '';
+            if (accId) {
+                const a = getAccount(accId);
+                if (a) {
+                    document.getElementById('modal-acc-title').textContent = 'Editar Conta / Cartão';
+                    document.getElementById('acc-id').value = a.id; document.getElementById('acc-name').value = a.name;
+                    document.getElementById('acc-type').value = a.type; document.getElementById('acc-owner').value = a.ownerId;
+                    document.getElementById('acc-balance').value = a.balance || 0; document.getElementById('acc-limit').value = a.limit || 2500;
+                    document.getElementById('acc-closing').value = a.closingDay || 10; document.getElementById('acc-due').value = a.dueDay || 17;
+                }
+            } else {
+                document.getElementById('modal-acc-title').textContent = 'Nova Conta / Cartão';
+                document.getElementById('acc-owner').value = myId();
+            }
+            toggleAccountFields(); openModal('modal-account');
+        }
+
+        function toggleAccountFields() {
+            const isCredit = document.getElementById('acc-type').value === 'credit';
+            document.getElementById('acc-credit-wrap').classList.toggle('hidden', !isCredit);
+            document.getElementById('acc-balance-wrap').classList.toggle('hidden', isCredit);
+        }
+
+        async function saveAccount(e) {
+            e.preventDefault();
+            const id = document.getElementById('acc-id').value || ('acc_' + Date.now());
+            const type = document.getElementById('acc-type').value;
+            const obj = {
+                id, name: document.getElementById('acc-name').value.trim(), type, ownerId: document.getElementById('acc-owner').value,
+                balance: type === 'checking' ? (parseFloat(document.getElementById('acc-balance').value) || 0) : 0,
+                limit: type === 'credit' ? (parseFloat(document.getElementById('acc-limit').value) || 0) : 0,
+                closingDay: parseInt(document.getElementById('acc-closing').value) || 10,
+                dueDay: parseInt(document.getElementById('acc-due').value) || 17
+            };
+            const idx = appData.accounts.findIndex(a => a.id === id);
+            if (idx >= 0) appData.accounts[idx] = obj; else appData.accounts.push(obj);
+            await saveData(); closeModal('modal-account'); renderAll();
+        }
+
+        function deleteAccount(id) { openConfirmModal('delete_acc', id); }
+
+        function openCategoryModal(catId = null) {
+            document.getElementById('form-category').reset(); document.getElementById('cat-id').value = '';
+            if (catId) {
+                const c = getCategory(catId);
+                if (c) {
+                    document.getElementById('modal-cat-title').textContent = 'Editar Categoria';
+                    document.getElementById('cat-id').value = c.id; document.getElementById('cat-name').value = c.name;
+                    document.getElementById('cat-color').value = c.color; document.getElementById('cat-type').value = c.type;
+                    document.getElementById('cat-subs').value = (c.subs || []).join(', ');
+                }
+            } else document.getElementById('modal-cat-title').textContent = 'Nova Categoria';
+            openModal('modal-category');
+        }
+
+        async function saveCategory(e) {
+            e.preventDefault();
+            const id = document.getElementById('cat-id').value || ('cat_' + Date.now());
+            const obj = {
+                id, name: document.getElementById('cat-name').value.trim(), color: document.getElementById('cat-color').value,
+                type: document.getElementById('cat-type').value,
+                subs: document.getElementById('cat-subs').value.split(',').map(s => s.trim()).filter(Boolean)
+            };
+            const idx = appData.categories.findIndex(c => c.id === id);
+            if (idx >= 0) appData.categories[idx] = obj; else appData.categories.push(obj);
+            await saveData(); closeModal('modal-category'); renderAll();
+        }
+
+        function deleteCategory(id) { openConfirmModal('delete_cat', id); }
+        function openPersonModal() { document.getElementById('person-name').value = ''; openModal('modal-person'); }
+        async function savePerson(e) {
+            e.preventDefault();
+            const name = document.getElementById('person-name').value.trim();
+            if (!name) return;
+            appData.people.push({ id: 'p_' + Date.now(), name, isMe: false });
+            await saveData(); closeModal('modal-person'); renderAll();
+        }
+        function deletePerson(id) { openConfirmModal('delete_person', id); }
+
+        async function leaveRepublica() {
+            closeModal('modal-me-profile');
+            if (isDemoSession) { logout(); return; }
+            const selfId = myId();
+            const repIdToLeave = activeRepId;
+            try {
+                if (unsubscribeRep) { unsubscribeRep(); unsubscribeRep = null; }
+                if (repIdToLeave && db) {
+                    const repRef = doc(db, 'republicas', repIdToLeave);
+                    const meObj = appData?.people.find(p => p.id === selfId);
+                    await updateDoc(repRef, {
+                        memberUids: arrayRemove(selfId),
+                        ...(meObj ? { people: arrayRemove(meObj) } : {})
+                    });
+                }
+                if (db && selfId) {
+                    await setDoc(doc(db, 'users', selfId), { activeRepId: null }, { merge: true });
+                }
+                activeRepId = null;
+                checkedLinkOnJoin = false;
+                document.getElementById('main-app').classList.add('hidden');
+                document.getElementById('rep-user-greeting').textContent = `Olá, ${currentUser?.name || ''}! Crie ou entre em uma casa.`;
+                document.getElementById('rep-screen').classList.remove('hidden');
+            } catch (err) {
+                console.error('Erro ao desvincular da república:', err);
+                setSyncBadge('Erro ao desvincular');
+            }
+        }
+
+        async function resetMyAccountData() {
+            closeModal('modal-me-profile');
+            const selfId = myId();
+            const myAccIds = new Set(appData.accounts.filter(a => a.ownerId === selfId).map(a => a.id));
+            appData.transactions = appData.transactions.filter(t => !myAccIds.has(t.accountId));
+            appData.accounts = appData.accounts.filter(a => a.ownerId !== selfId);
+            appData.accounts.push({ id: 'acc_' + Date.now(), name: 'Conta Principal', type: 'checking', ownerId: selfId, balance: 0 });
+            await saveData();
+            renderAll();
+        }
+
+        async function deleteMyAccountForever() {
+            closeModal('modal-me-profile');
+            if (isDemoSession) {
+                localStorage.removeItem(DATA_PREFIX + 'demo');
+                logout();
+                return;
+            }
+            const selfId = myId();
+            try {
+                await leaveRepublica();
+                if (db && selfId) {
+                    await deleteDoc(doc(db, 'users', selfId));
+                }
+                if (auth?.currentUser) {
+                    await deleteUser(auth.currentUser);
+                }
+                logout();
+            } catch (err) {
+                console.error('Erro ao apagar conta:', err);
+                showAuthFeedback('Para apagar a conta, saia, entre novamente e tente de novo (segurança do Firebase).');
+            }
+        }
+
+        function printMonthlyReport() {
+            const selfId = myId();
+            const mk = getMonthKey();
+            const monthLabel = currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            const issuedAt = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+            const { netWithMe, totalNet, otherDebts } = calculateSettlements(mk);
+            const sharedTxs = getMonthTransactions(mk).filter(t => t.type !== 'income');
+
+            const logoSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>`;
+
+            const totalNetColor = totalNet > 0.01 ? '#059669' : totalNet < -0.01 ? '#dc2626' : '#334155';
+            const totalNetBg = totalNet > 0.01 ? '#ecfdf5' : totalNet < -0.01 ? '#fef2f2' : '#f8fafc';
+            const totalNetBorder = totalNet > 0.01 ? '#a7f3d0' : totalNet < -0.01 ? '#fecaca' : '#e2e8f0';
+            const totalNetLabel = totalNet > 0.01
+                ? 'Saldo líquido a receber'
+                : totalNet < -0.01
+                    ? 'Saldo líquido a pagar'
+                    : 'Tudo acertado no mês';
+
+            const summaryRows = appData.people.filter(p => p.id !== selfId).map(p => {
+                const info = netWithMe[p.id];
+                const isReceive = info.net > 0.01;
+                const isPay = info.net < -0.01;
+                const textColor = isReceive ? '#059669' : isPay ? '#dc2626' : '#64748b';
+                const rowBg = isReceive ? '#f0fdf4' : isPay ? '#fef2f2' : '#ffffff';
+                const statusText = isReceive
+                    ? `${p.name} deve para você`
+                    : isPay
+                        ? `Você deve para ${p.name}`
+                        : 'Tudo zerado';
+                const amountText = isReceive
+                    ? `+${fmtBRL(info.net)}`
+                    : isPay
+                        ? `-${fmtBRL(Math.abs(info.net))}`
+                        : fmtBRL(0);
+                const badge = info.isSettled
+                    ? `<span class="badge badge-green">Quitado</span>`
+                    : `<span class="badge badge-amber">Em aberto</span>`;
+                return `<tr style="background:${rowBg};">
+                    <td style="font-weight:600;">${p.name}</td>
+                    <td style="color:${textColor};font-weight:500;">${statusText}</td>
+                    <td style="text-align:right;color:${textColor};font-weight:700;">${amountText}</td>
+                    <td style="text-align:right;">${badge}</td>
+                </tr>`;
+            }).join('');
+
+            const txRows = sharedTxs.map(t => {
+                const acc = getAccount(t.accountId);
+                const cat = getCategory(t.categoryId);
+                const myShare = t.type === 'transfer'
+                    ? (t.transferFrom === selfId ? (Number(t.transferAmount) > 0 ? Number(t.transferAmount) : t.amount) : 0)
+                    : (t.splits?.[selfId] || 0);
+
+                let splitBadge = `<span class="badge badge-slate">Só meu</span>`;
+                if (t.type === 'transfer') {
+                    splitBadge = `<span class="badge badge-sky">${getPersonName(t.transferFrom)} → ${getPersonName(t.transferTo)}</span>`;
+                } else if (t.splitMode === 'other') {
+                    splitBadge = `<span class="badge badge-amber">De ${getPersonName(Object.keys(t.splits || {})[0])}</span>`;
+                } else if (t.splitMode === 'equal' || t.splitMode === 'custom') {
+                    splitBadge = `<span class="badge badge-indigo">Dividido (${Object.keys(t.splits || {}).length})</span>`;
+                }
+
+                const catDot = cat ? `<span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${cat.color};margin-right:5px;"></span>` : '';
+                const paidWith = t.type === 'transfer'
+                    ? `<span style="color:#0284c7;font-weight:500;">Transferência</span>`
+                    : `${acc ? acc.name : '-'}${acc && acc.ownerId !== selfId ? `<div style="font-size:10px;color:#d97706;font-weight:600;">Cartão de ${getPersonName(acc.ownerId)}</div>` : ''}`;
+
+                return `<tr>
+                    <td style="white-space:nowrap;color:#64748b;font-size:11.5px;">${fmtDate(t.date)}</td>
+                    <td>
+                        <div style="font-weight:600;color:#0f172a;">${t.desc}</div>
+                        <div style="font-size:11px;color:#64748b;margin-top:2px;">${catDot}${cat ? cat.name : 'Sem categoria'}${t.subcategory ? ` • ${t.subcategory}` : ''}</div>
+                    </td>
+                    <td style="font-size:12px;">${paidWith}</td>
+                    <td>${splitBadge}</td>
+                    <td style="text-align:right;font-weight:600;color:#334155;">${fmtBRL(myShare)}</td>
+                    <td style="text-align:right;font-weight:700;color:${t.type === 'transfer' ? '#0284c7' : '#dc2626'};">-${fmtBRL(t.amount)}</td>
+                </tr>`;
+            }).join('');
+
+            const win = window.open('', '_blank');
+            if (!win) {
+                setSyncBadge('Permita pop-ups para imprimir');
+                return;
+            }
+            win.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório ${monthLabel} — ${appData.name || 'RepúblicaApp'}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 32px;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        .page { max-width: 960px; margin: 0 auto; }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .logo-box {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+        .brand p { margin: 2px 0 0; font-size: 12.5px; opacity: 0.9; text-transform: capitalize; }
+        .meta { text-align: right; font-size: 11px; opacity: 0.9; }
+        .summary-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-radius: 14px;
+            background: ${totalNetBg};
+            border: 1px solid ${totalNetBorder};
+            margin-bottom: 24px;
+        }
+        .summary-banner .label { font-size: 12px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; }
+        .summary-banner .value { font-size: 24px; font-weight: 800; color: ${totalNetColor}; }
+        h2 {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #334155;
+            margin: 26px 0 10px;
+        }
+        .table-wrap {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th {
+            text-align: left;
+            padding: 10px 12px;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-green { background: #dcfce7; color: #15803d; }
+        .badge-amber { background: #fef3c7; color: #b45309; }
+        .badge-indigo { background: #e0e7ff; color: #4338ca; }
+        .badge-sky { background: #e0f2fe; color: #0369a1; }
+        .badge-slate { background: #f1f5f9; color: #475569; }
+        .other-box {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            font-size: 12.5px;
+        }
+        .other-box h3 { margin: 0 0 8px; font-size: 12.5px; color: #b45309; }
+        .other-box ul { margin: 0; padding-left: 18px; }
+        .footer {
+            margin-top: 28px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        @media print {
+            body { padding: 12px; }
+            .table-wrap { break-inside: auto; }
+            tr { break-inside: avoid; break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="header">
+            <div class="brand">
+                <div class="logo-box">${logoSvg}</div>
+                <div>
+                    <h1>${appData.name || 'RepúblicaApp'}</h1>
+                    <p>Relatório financeiro — ${monthLabel}</p>
+                </div>
+            </div>
+            <div class="meta">
+                <div><strong>RepúblicaApp</strong></div>
+                <div>Emitido em ${issuedAt}</div>
+            </div>
+        </div>
+
+        <div class="summary-banner">
+            <div>
+                <div class="label">${totalNetLabel}</div>
+                <div style="font-size:12px;color:#64748b;margin-top:2px;">Considerando apenas acertos em aberto neste mês</div>
+            </div>
+            <div class="value">${totalNet > 0.01 ? '+' : totalNet < -0.01 ? '-' : ''}${fmtBRL(Math.abs(totalNet))}</div>
+        </div>
+
+        <h2>Resumo de Acertos com Colegas</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Morador</th>
+                        <th>Situação</th>
+                        <th style="text-align:right;">Valor</th>
+                        <th style="text-align:right;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>${summaryRows || '<tr><td colspan="4" style="text-align:center;color:#64748b;">Sem outros moradores cadastrados.</td></tr>'}</tbody>
+            </table>
+        </div>
+
+        ${otherDebts.length ? `<div class="other-box"><h3>Acertos diretos entre colegas neste mês</h3><ul>${otherDebts.map(d => `<li><strong>${getPersonName(d.debtor)}</strong> deve <strong style="color:#dc2626;">${fmtBRL(d.amount)}</strong> para <strong style="color:#059669;">${getPersonName(d.creditor)}</strong> (${d.desc})</li>`).join('')}</ul></div>` : ''}
+
+        <h2>Lançamentos do Mês (Despesas e Transferências)</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição &amp; Categoria</th>
+                        <th>Pago com</th>
+                        <th>Divisão</th>
+                        <th style="text-align:right;">Sua Parte</th>
+                        <th style="text-align:right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>${txRows || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Sem despesas ou transferências neste mês.</td></tr>'}</tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <span>RepúblicaApp — Finanças &amp; Contas em Conjunto</span>
+            <span>Valores em verde: a receber • Valores em vermelho: a pagar</span>
+        </div>
+    </div>
+    <script>window.onload = () => setTimeout(() => window.print(), 250);<\/script>
+</body>
+</html>`);
+            win.document.close();
+        }
+
+        function openMeProfileModal() {
+            const selfId = myId();
+            const me = appData?.people.find(p => p.id === selfId);
+            meAvatarDraft = me?.avatar || '';
+            document.getElementById('me-profile-name').value = me?.name || currentUser?.name || '';
+            document.getElementById('me-avatar-file').value = '';
+            const preview = document.getElementById('me-avatar-preview');
+            if (meAvatarDraft) {
+                preview.innerHTML = `<img src="${meAvatarDraft}" alt="Avatar" class="w-full h-full object-cover">`;
+            } else {
+                preview.textContent = getInitials(me?.name || currentUser?.name || 'EU');
+            }
+            openModal('modal-me-profile');
+        }
+
+        function handleMeAvatarFile(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const size = 160;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    const min = Math.min(img.width, img.height);
+                    const sx = (img.width - min) / 2;
+                    const sy = (img.height - min) / 2;
+                    ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+                    meAvatarDraft = canvas.toDataURL('image/jpeg', 0.78);
+                    document.getElementById('me-avatar-preview').innerHTML = `<img src="${meAvatarDraft}" alt="Avatar" class="w-full h-full object-cover">`;
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearMeAvatar() {
+            meAvatarDraft = '';
+            document.getElementById('me-avatar-file').value = '';
+            const name = document.getElementById('me-profile-name').value || currentUser?.name || 'EU';
+            document.getElementById('me-avatar-preview').textContent = getInitials(name);
+        }
+
+        async function saveMeProfile(e) {
+            e.preventDefault();
+            const selfId = myId();
+            const newName = document.getElementById('me-profile-name').value.trim();
+            if (!newName) return;
+            const me = appData.people.find(p => p.id === selfId);
+            if (me) {
+                me.name = newName;
+                me.avatar = meAvatarDraft || '';
+            } else {
+                appData.people.push({ id: selfId, name: newName, avatar: meAvatarDraft || '' });
+            }
+            if (currentUser) currentUser.name = newName;
+            await saveData();
+            closeModal('modal-me-profile');
+            renderAll();
+        }
+
+        function maybePromptLinkPerson() {
+            if (isDemoSession || !appData) return;
+            const selfId = myId();
+            const manualPeople = appData.people.filter(p => p.id !== selfId && p.id.startsWith('p_'));
+            if (manualPeople.length === 0) return;
+            const list = document.getElementById('link-person-list');
+            list.innerHTML = manualPeople.map(p => `
+                <button type="button" onclick="linkMyAccountToPerson('${p.id}')" class="w-full flex items-center justify-between p-3 rounded-xl text-left transition hover:opacity-90" style="background: var(--bg-subtle); border: 1px solid var(--border-color);">
+                    <div class="flex items-center gap-2.5">${renderAvatar(p, 'w-8 h-8 text-xs')}<span class="font-semibold text-sm">${p.name}</span></div>
+                    <span class="text-xs font-semibold" style="color: var(--primary);">Sou eu →</span>
+                </button>
+            `).join('');
+            openModal('modal-link-person');
+        }
+
+        function skipLinkPerson() {
+            closeModal('modal-link-person');
+        }
+
+        async function linkMyAccountToPerson(oldId) {
+            const selfId = myId();
+            const target = appData.people.find(p => p.id === oldId);
+            if (!target) { closeModal('modal-link-person'); return; }
+
+            appData.people = appData.people.filter(p => p.id !== oldId);
+            const me = appData.people.find(p => p.id === selfId);
+            if (me) {
+                me.name = target.name;
+                if (target.avatar && !me.avatar) me.avatar = target.avatar;
+            } else {
+                appData.people.push({ id: selfId, name: target.name, avatar: target.avatar || '' });
+            }
+
+            appData.accounts.forEach(a => { if (a.ownerId === oldId) a.ownerId = selfId; });
+
+            appData.transactions.forEach(t => {
+                if (t.transferFrom === oldId) t.transferFrom = selfId;
+                if (t.transferTo === oldId) t.transferTo = selfId;
+                if (t.splits && t.splits[oldId] !== undefined) {
+                    t.splits[selfId] = (t.splits[selfId] || 0) + t.splits[oldId];
+                    delete t.splits[oldId];
+                }
+            });
+
+            if (appData.settledMonths) {
+                Object.keys(appData.settledMonths).forEach(mk => {
+                    if (appData.settledMonths[mk][oldId] !== undefined) {
+                        appData.settledMonths[mk][selfId] = appData.settledMonths[mk][oldId];
+                        delete appData.settledMonths[mk][oldId];
+                    }
+                });
+            }
+
+            currentUser.name = target.name;
+            await saveData();
+            closeModal('modal-link-person');
+            renderAll();
+        }
+
+        Object.assign(window, {
+            toggleTheme, setAuthMode, handleAuthSubmit, loginAsDemo, logout,
+            handleCreateRepublica, handleJoinRepublica, copyRepCode,
+            switchTab, changeMonth, openConfirmModal, executeConfirmAction,
+            openTransactionModal, setTxType, updateSubcategoryOptions, renderSplitControls,
+            saveTransaction, deleteTransaction, openAccountModal, toggleAccountFields, saveAccount,
+            saveCategory, deleteCategory, openPersonModal, savePerson, deletePerson,
+            maybePromptLinkPerson, skipLinkPerson, linkMyAccountToPerson,
+            openMeProfileModal, handleMeAvatarFile, clearMeAvatar, saveMeProfile, toggleSettled, closeModal,
+            printMonthlyReport, leaveRepublica, resetMyAccountData, deleteMyAccountForever
+        });
+
+        applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+        if (isFirebaseConfigured && auth) {
+            onAuthStateChanged(auth, (fbUser) => {
+                if (fbUser) handleUserAuthenticated(fbUser);
+                else {
+                    const savedSession = localStorage.getItem(SESSION_KEY);
+                    if (savedSession) {
+                        try { const parsed = JSON.parse(savedSession); if (parsed.uid === 'demo') startDemoSession(parsed); } catch (e) {}
+                    }
+                }
+            });
+        } else {
+            const savedSession = localStorage.getItem(SESSION_KEY);
+            if (savedSession) {
+                try { startDemoSession(JSON.parse(savedSession)); } catch (e) {}
+            }
+        }
+    </script>
+</body>
+</html>
